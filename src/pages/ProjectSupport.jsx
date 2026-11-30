@@ -9,6 +9,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import SupportAreaCard from '../components/support/SupportAreaCard'
+import { useOutletContext } from 'react-router-dom'
 import useSeo from '../hooks/useSeo'
 import { createProjectSupportUrl } from '../utils/whatsapp'
 import './ProjectSupport.css'
@@ -80,6 +81,7 @@ const initialFormData = {
 }
 
 function ProjectSupport() {
+  const { openCheckoutReview } = useOutletContext()
   useSeo({
     title: 'Project Assistance & Guidance | Spark Lab',
     description:
@@ -110,11 +112,7 @@ function ProjectSupport() {
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
-    window.open(
-      createProjectSupportUrl(formData),
-      '_blank',
-      'noopener,noreferrer',
-    )
+    openCheckoutReview({ url: createProjectSupportUrl(formData) })
   }
 
   return (
