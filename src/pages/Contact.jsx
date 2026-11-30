@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react'
 import business from '../config/business'
+import { useOutletContext } from 'react-router-dom'
 import useSeo from '../hooks/useSeo'
 import { createContactUrl, createWhatsAppUrl } from '../utils/whatsapp'
 import './Contact.css'
@@ -29,6 +30,7 @@ const defaultWhatsAppMessage =
   'Hello Spark Lab, I would like to know more about your products and services.'
 
 function Contact() {
+  const { openCheckoutReview } = useOutletContext()
   useSeo({
     title: 'Contact & Project Support | Spark Lab',
     description:
@@ -96,7 +98,7 @@ function Contact() {
     setErrors(validationErrors)
     if (Object.keys(validationErrors).length > 0) return
 
-    window.open(createContactUrl(formData), '_blank', 'noopener,noreferrer')
+    openCheckoutReview({ url: createContactUrl(formData) })
   }
 
   return (
