@@ -1,5 +1,6 @@
 import { Boxes, CircleArrowRight, Headphones, Lightbulb, Sparkles, Wrench } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import Reviews from '../components/reviews/Reviews'
 import useSeo from '../hooks/useSeo'
 import './About.css'
 
@@ -59,6 +60,30 @@ function About() {
           </div>
         </div>
       </section>
+
+      <section className="about-purpose-section section" aria-labelledby="about-purpose-title">
+        <div className="container">
+          <header className="about-section-heading">
+            <h2 id="about-purpose-title">Vision and Mission</h2>
+          </header>
+          <div className="about-purpose-grid">
+            <div className="about-purpose-card">
+              <h3>Our Vision</h3>
+              <p>To be the trusted partner that helps people turn their ideas into reality.</p>
+            </div>
+            <div className="about-purpose-card">
+              <h3>Our Mission</h3>
+              <p>
+                To provide quality electronics, IoT, and robotics products and support customers
+                from their first idea to the final build. We help customers explore options,
+                choose the right components, and source parts that are unavailable on our site.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <Reviews />
 
       <section className="about-quick-section section" aria-labelledby="about-quick-title">
         <div className="container">
