@@ -1,5 +1,5 @@
 import { MessageCircle, ShoppingBag, Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useOutletContext } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem'
 import EmptyState from '../components/common/EmptyState'
 import useCart from '../hooks/useCart'
@@ -16,6 +16,7 @@ function Cart() {
       'Review your selected components and proceed with direct WhatsApp ordering from Spark Lab Sri Lanka.',
   })
   const { cartItems, cartCount, cartSubtotal, clearCart } = useCart()
+  const { openCheckoutReview } = useOutletContext()
 
   if (cartItems.length === 0) {
     return (
@@ -70,16 +71,17 @@ function Cart() {
               <strong>{formatPriceLkr(cartSubtotal)}</strong>
             </div>
             <p>Delivery charges will be confirmed before order completion.</p>
-            <a
+            <button
+              type="button"
               className="btn btn-primary cart-checkout-button"
-              href={whatsappCartUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => analytics.trackWhatsAppCartOrder(cartCount, cartSubtotal)}
+              onClick={() => openCheckoutReview({
+                url: whatsappCartUrl,
+                onContinue: () => analytics.trackWhatsAppCartOrder(cartCount, cartSubtotal),
+              })}
             >
               <MessageCircle aria-hidden="true" size={18} />
               Proceed via WhatsApp
-            </a>
+            </button>
             <Link className="cart-continue-link" to="/shop">
               Continue Shopping
             </Link>
