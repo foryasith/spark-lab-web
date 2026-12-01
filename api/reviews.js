@@ -1,43 +1,10 @@
-const reviewKey = 'spark-lab:reviews'
-
-async function redis(command) {
-  const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } = process.env
-  if (!UPSTASH_REDIS_REST_URL || !UPSTASH_REDIS_REST_TOKEN) {
-    throw new Error('Review storage is unavailable')
-  }
-
-  const response = await fetch(UPSTASH_REDIS_REST_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${UPSTASH_REDIS_REST_TOKEN}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(command),
-    signal: AbortSignal.timeout(8000),
-  })
-  const { result, error } = await response.json()
-  if (!response.ok || error) throw new Error('Review storage request failed')
-  return result
-}
-
-const redisStore = {
-  async list() {
-    const entries = await redis(['HVALS', reviewKey])
-    return entries.map((entry) => JSON.parse(entry))
-  },
-  async save(review) {
-    const saved = await redis(['HSETNX', reviewKey, review.id, JSON.stringify(review)])
-    if (saved) return { review, created: true }
-    const existing = await redis(['HGET', reviewKey, review.id])
-    return { review: JSON.parse(existing), created: false }
-  },
-}
+import googleReviewsStore from './_lib/googleReviewsStore.js'
 
 export function createReviewsHandler(store) {
   return (req, res) => handleReviews(req, res, store)
 }
 
-export default createReviewsHandler(redisStore)
+export default createReviewsHandler(googleReviewsStore)
 
 async function handleReviews(req, res, store) {
   res.setHeader('Cache-Control', 'no-store')
@@ -63,7 +30,8 @@ async function handleReviews(req, res, store) {
     const review = { id, name: name.trim(), rating, comment: comment.trim(), date: new Date().toISOString() }
     const saved = await store.save(review)
     return res.status(saved.created ? 201 : 200).json(saved.review)
-  } catch {
+  } catch (error) {
+    console.error('[Spark Lab reviews]', error)
     return res.status(503).json({ error: 'Reviews are temporarily unavailable. Please try again.' })
   }
 }
