@@ -91,6 +91,73 @@
   font-size: 1.2rem;
 }
 
+.cart-missing-components {
+  margin-top: var(--space-md);
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.cart-missing-components h3 {
+  margin-bottom: var(--space-sm);
+  color: var(--color-primary);
+  font-size: .875rem;
+}
+
+.cart-missing-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs);
+}
+
+.cart-missing-form input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font: inherit;
+}
+
+.cart-missing-form button, .cart-missing-list button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  padding-inline: .5rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.cart-missing-form button:disabled { opacity: .55; cursor: default; }
+
+.cart-missing-list {
+  max-height: 13.75rem;
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cart-missing-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs);
+  padding-block: .125rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.cart-missing-list li:last-child { border-bottom: 0; }
+.cart-missing-list button { width: 2.75rem; min-height: 2.75rem; background: transparent; }
+.cart-missing-list button:hover { background: var(--color-surface); }
+
 .cart-summary > p {
   margin-top: var(--space-md);
   color: var(--color-text-muted);
@@ -150,6 +217,10 @@
   .cart-summary {
     padding: var(--space-lg);
   }
+
+  .cart-summary-row { margin-top: var(--space-md); padding-block: var(--space-md); }
+  .cart-missing-form input { font-size: .875rem; }
+  .cart-missing-list { max-height: 10rem; }
 }
 
 /* //utfkgkgkgvuvlu */

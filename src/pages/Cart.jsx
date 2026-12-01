@@ -1,4 +1,5 @@
-import { MessageCircle, ShoppingBag, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem'
 import EmptyState from '../components/common/EmptyState'
@@ -15,8 +16,17 @@ function Cart() {
     description:
       'Review your selected components and proceed with direct WhatsApp ordering from Spark Lab Sri Lanka.',
   })
-  const { cartItems, cartCount, cartSubtotal, clearCart } = useCart()
+  const { cartItems, cartCount, cartSubtotal, clearCart, missingComponents, setMissingComponents } = useCart()
   const { openCheckoutReview } = useOutletContext()
+  const [componentDraft, setComponentDraft] = useState('')
+  const componentName = componentDraft.trim()
+
+  function addMissingComponent(event) {
+    event.preventDefault()
+    if (!componentName) return
+    setMissingComponents((current) => [...current, componentName])
+    setComponentDraft('')
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -38,8 +48,6 @@ function Cart() {
     )
   }
 
-  const whatsappCartUrl = createWhatsAppCartUrl(cartItems)
-
   return (
     <div className="cart-page tech-grid">
       <section className="cart-header section">
@@ -49,7 +57,10 @@ function Cart() {
             <h1>Shopping Cart</h1>
             <span>{cartCount} components selected</span>
           </div>
-          <button className="cart-clear-button" type="button" onClick={clearCart}>
+          <button className="cart-clear-button" type="button" onClick={() => {
+            clearCart()
+            setComponentDraft('')
+          }}>
             <Trash2 aria-hidden="true" size={17} />
             Clear Cart
           </button>
@@ -70,12 +81,45 @@ function Cart() {
               <span>Subtotal</span>
               <strong>{formatPriceLkr(cartSubtotal)}</strong>
             </div>
+            <section className="cart-missing-components" aria-labelledby="cart-missing-title">
+              <h3 id="cart-missing-title">Add any missing component</h3>
+              <form className="cart-missing-form" onSubmit={addMissingComponent}>
+                <input
+                  type="text"
+                  aria-label="Missing component name"
+                  placeholder="Component name"
+                  maxLength={160}
+                  value={componentDraft}
+                  onChange={(event) => setComponentDraft(event.target.value)}
+                />
+                <button type="submit" disabled={!componentName}>
+                  <Plus aria-hidden="true" size={16} />
+                  Add
+                </button>
+              </form>
+              {missingComponents.length > 0 && (
+                <ul className="cart-missing-list">
+                  {missingComponents.map((component, index) => (
+                    <li key={`${index}-${component}`}>
+                      <span>{component}</span>
+                      <button type="button" aria-label={`Remove ${component}`}
+                        onClick={() => setMissingComponents((current) => current.filter((_, position) => position !== index))}>
+                        <X aria-hidden="true" size={16} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
             <p>Delivery charges will be confirmed before order completion.</p>
             <button
               type="button"
               className="btn btn-primary cart-checkout-button"
               onClick={() => openCheckoutReview({
-                url: whatsappCartUrl,
+                url: createWhatsAppCartUrl(
+                  cartItems,
+                  componentName ? [...missingComponents, componentName] : missingComponents,
+                ),
                 onContinue: () => analytics.trackWhatsAppCartOrder(cartCount, cartSubtotal),
               })}
             >
