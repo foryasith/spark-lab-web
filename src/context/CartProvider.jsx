@@ -16,6 +16,7 @@ function getAllowedQuantity(product, quantity) {
 
 function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(loadCartItems)
+  const [missingComponents, setMissingComponents] = useState([])
   const { products: catalogProducts, isLoading: isCatalogLoading } = useCatalog()
   const catalogById = useMemo(
     () => new Map(catalogProducts.map((product) => [product.product_id, product])),
@@ -103,7 +104,10 @@ function CartProvider({ children }) {
     )
   }
 
-  const clearCart = () => setCartItems([])
+  const clearCart = () => {
+    setCartItems([])
+    setMissingComponents([])
+  }
 
   const cartCount = useMemo(
     () => resolvedCartItems.reduce((total, item) => total + item.quantity, 0),
@@ -123,6 +127,8 @@ function CartProvider({ children }) {
     cartItems: resolvedCartItems,
     cartCount,
     cartSubtotal,
+    missingComponents,
+    setMissingComponents,
     addToCart,
     removeFromCart,
     updateQuantity,
