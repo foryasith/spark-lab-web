@@ -56,7 +56,7 @@ export function createWhatsAppProductUrl(product, quantity = 1) {
   return createWhatsAppUrl(message)
 }
 
-export function createWhatsAppCartMessage(cartItems) {
+export function createWhatsAppCartMessage(cartItems, missingComponents = []) {
   const messageLines = [
     'Hello Spark Lab,',
     '',
@@ -77,6 +77,14 @@ export function createWhatsAppCartMessage(cartItems) {
     )
   })
 
+  if (missingComponents.length > 0) {
+    messageLines.push(
+      'Could you also help source these components?',
+      ...missingComponents.map((component) => `- ${component}`),
+      '',
+    )
+  }
+
   messageLines.push(
     'Please confirm availability and delivery details.',
     '',
@@ -86,8 +94,8 @@ export function createWhatsAppCartMessage(cartItems) {
   return messageLines.join('\n')
 }
 
-export function createWhatsAppCartUrl(cartItems) {
-  const message = createWhatsAppCartMessage(cartItems)
+export function createWhatsAppCartUrl(cartItems, missingComponents) {
+  const message = createWhatsAppCartMessage(cartItems, missingComponents)
   return createWhatsAppUrl(message)
 }
 
