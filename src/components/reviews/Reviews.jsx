@@ -35,7 +35,7 @@ export default function Reviews({ featured = false }) {
   const newest = (a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)
   const highest = (a, b) => b.rating - a.rating || newest(a, b)
   const ranked = [...reviews].sort(featured || sort === 'highest' ? highest : newest)
-  const topReviews = featured ? [] : [...reviews].sort(highest).slice(0, 4)
+  const topReviews = featured ? [] : [...reviews].sort(highest).slice(0, 3)
   const filtered = filter ? ranked.filter((review) => review.rating === filter) : ranked
   const pageCount = Math.max(1, Math.ceil(filtered.length / 5))
   const currentPage = Math.min(page, pageCount)
@@ -83,19 +83,21 @@ export default function Reviews({ featured = false }) {
               <span>{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span>
             </header>
             <div className="review-overview">
-              <div>
-                <div className="review-average">{average.toFixed(1)}<small>/5</small></div>
-                <Stars rating={Math.round(average)} />
-              </div>
-              <div className="review-breakdown">
-                {[5, 4, 3, 2, 1].map((rating) => {
-                  const count = reviews.filter((review) => review.rating === rating).length
-                  return <div key={rating}>
-                    <Stars rating={rating} />
-                    <progress aria-label={`${rating}-star reviews`} value={count} max={reviews.length || 1} />
-                    <span>{count}</span>
-                  </div>
-                })}
+              <div className="review-rating-summary">
+                <div className="review-score">
+                  <div className="review-average">{average.toFixed(1)}<small>/5</small></div>
+                  <Stars rating={Math.round(average)} />
+                </div>
+                <div className="review-breakdown">
+                  {[5, 4, 3, 2, 1].map((rating) => {
+                    const count = reviews.filter((review) => review.rating === rating).length
+                    return <div key={rating}>
+                      <Stars rating={rating} />
+                      <progress aria-label={`${rating}-star reviews`} value={count} max={reviews.length || 1} />
+                      <span>{count}</span>
+                    </div>
+                  })}
+                </div>
               </div>
               {topReviews.length > 0 && <ReviewItems reviews={topReviews} className="review-preview" />}
             </div>
