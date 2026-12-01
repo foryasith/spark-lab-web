@@ -11,7 +11,7 @@ function MainLayout() {
   const reviewDialog = useRef(null)
   const [reviews, setReviews] = useState([])
   const [reviewStatus, setReviewStatus] = useState('loading')
-  const [reviewNotice, setReviewNotice] = useState('')
+  const [reviewNotice, setReviewNotice] = useState(null)
   const [reviewCheckout, setReviewCheckout] = useState(null)
 
   useEffect(() => {
@@ -32,20 +32,31 @@ function MainLayout() {
     return () => controller.abort()
   }, [])
 
+  useEffect(() => {
+    if (!reviewNotice?.showMessage) return
+    const timer = window.setTimeout(() => {
+      setReviewNotice((current) => {
+        if (current !== reviewNotice) return current
+        return current.checkout ? { ...current, showMessage: false } : null
+      })
+    }, 3000)
+    return () => window.clearTimeout(timer)
+  }, [reviewNotice])
+
   function saveReview(review) {
     setReviews((current) => [review, ...current.filter(({ id }) => id !== review.id)])
     setReviewStatus('ready')
-    setReviewNotice({ checkout: reviewCheckout })
+    setReviewNotice({ checkout: reviewCheckout, showMessage: true })
   }
 
   function openReview() {
-    setReviewNotice('')
+    setReviewNotice(null)
     setReviewCheckout(null)
     reviewDialog.current.showModal()
   }
 
   function openCheckoutReview(checkout) {
-    setReviewNotice('')
+    setReviewNotice(null)
     setReviewCheckout(checkout)
     reviewDialog.current.showModal()
   }
@@ -70,12 +81,12 @@ function MainLayout() {
       <Footer />
       <ReviewDialog dialog={reviewDialog} onSaved={saveReview} checkout={reviewCheckout} />
       {reviewNotice && <div className="review-notice">
-        <span role="status">Your review was published.</span>
+        {reviewNotice.showMessage && <span role="status">Your review was published.</span>}
         {reviewNotice.checkout && <a href={reviewNotice.checkout.url} target="_blank"
           rel="noopener noreferrer" data-review-continue onClick={reviewNotice.checkout.onContinue}>
           Continue to WhatsApp
         </a>}
-        <button type="button" onClick={() => setReviewNotice('')} aria-label="Dismiss review confirmation">×</button>
+        <button type="button" onClick={() => setReviewNotice(null)} aria-label="Dismiss review notification">×</button>
       </div>}
     </div>
   )
