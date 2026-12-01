@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/product/ProductGrid'
 import ProductSearch from '../components/shop/ProductSearch'
@@ -13,6 +14,8 @@ import { filterProductsBySearch } from '../utils/productSearch'
 import { sortProducts } from '../utils/productSort'
 import './Shop.css'
 
+const productsPerPage = 100
+
 function Shop() {
   useSeo({
     title: 'Shop Components & Kits | Spark Lab',
@@ -25,6 +28,7 @@ function Shop() {
   const [availability, setAvailability] = useState('all')
   const [sortOption, setSortOption] = useState('featured')
   const sourcingDialog = useRef(null)
+  const toolbar = useRef(null)
   const categoryOptions = useMemo(
     () => [...new Set([...shopCategoryNames, ...getProductCategories(products)])].sort(
       (firstCategory, secondCategory) => firstCategory.localeCompare(secondCategory),
@@ -42,6 +46,13 @@ function Shop() {
     availability,
   )
   const displayedProducts = sortProducts(filteredProducts, sortOption)
+  const pageCount = Math.max(1, Math.ceil(displayedProducts.length / productsPerPage))
+  const requestedPage = Number(searchParams.get('page'))
+  const currentPage = Number.isSafeInteger(requestedPage)
+    ? Math.min(pageCount, Math.max(1, requestedPage))
+    : 1
+  const pageStart = (currentPage - 1) * productsPerPage
+  const pageProducts = displayedProducts.slice(pageStart, pageStart + productsPerPage)
   const searchIsActive = searchTerm.trim().length > 0
   const filtersAreActive = selectedCategory !== 'all' || availability !== 'all'
 
@@ -73,6 +84,7 @@ function Shop() {
 
   const handleCategoryChange = (category) => {
     const nextSearchParams = new URLSearchParams(searchParams)
+    nextSearchParams.delete('page')
 
     if (category === 'all') {
       nextSearchParams.delete('category')
@@ -81,6 +93,26 @@ function Shop() {
     }
 
     setSearchParams(nextSearchParams)
+  }
+
+  function updatePage(page, { replace = false } = {}) {
+    const nextSearchParams = new URLSearchParams(searchParams)
+    if (page === 1) nextSearchParams.delete('page')
+    else nextSearchParams.set('page', String(page))
+    if (nextSearchParams.toString() !== searchParams.toString()) {
+      setSearchParams(nextSearchParams, { replace })
+    }
+  }
+
+  function changePage(page) {
+    updatePage(page)
+    toolbar.current?.focus({ preventScroll: true })
+    toolbar.current?.scrollIntoView({ block: 'start' })
+  }
+
+  function changeSearch(value) {
+    setSearchTerm(value)
+    updatePage(1, { replace: true })
   }
 
   const clearFilters = () => {
@@ -108,11 +140,11 @@ function Shop() {
       <section className="shop-catalog section" aria-label="Product catalog">
         <div className="container">
           {warning && <p className="shop-catalog-warning" role="status">{warning}</p>}
-          <div className="shop-toolbar" aria-label="Shop controls preview">
+          <div className="shop-toolbar" role="group" aria-label="Shop filters" tabIndex={-1} ref={toolbar}>
             <ProductSearch
               value={searchTerm}
-              onChange={setSearchTerm}
-              onClear={() => setSearchTerm('')}
+              onChange={changeSearch}
+              onClear={() => changeSearch('')}
             />
 
             <ShopFilters
@@ -120,12 +152,18 @@ function Shop() {
               selectedCategory={selectedCategory}
               onCategoryChange={handleCategoryChange}
               availability={availability}
-              onAvailabilityChange={setAvailability}
+              onAvailabilityChange={(value) => {
+                setAvailability(value)
+                updatePage(1, { replace: true })
+              }}
               onClear={clearFilters}
               isActive={filtersAreActive}
             />
 
-            <ShopSort value={sortOption} onChange={setSortOption} />
+            <ShopSort value={sortOption} onChange={(value) => {
+              setSortOption(value)
+              updatePage(1, { replace: true })
+            }} />
 
             <p className="shop-result-count" aria-live="polite">
               {searchIsActive || filtersAreActive
@@ -135,7 +173,7 @@ function Shop() {
           </div>
 
           <ProductGrid
-            products={displayedProducts}
+            products={pageProducts}
             isLoading={isLoading}
             error={error}
             onRetry={reload}
@@ -154,13 +192,29 @@ function Shop() {
                 <button
                   className="btn btn-outline"
                   type="button"
-                  onClick={() => setSearchTerm('')}
+                  onClick={() => changeSearch('')}
                 >
                   Clear Search
                 </button>
               ) : null
             }
           />
+          {!isLoading && !error && pageCount > 1 && (
+            <nav className="shop-pagination" aria-label="Product pages">
+              <button className="btn btn-outline" type="button" aria-label="Previous product page"
+                disabled={currentPage === 1} onClick={() => changePage(currentPage - 1)}>
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <div className="shop-page-count" aria-live="polite">
+                <strong>Page {currentPage} of {pageCount}</strong>
+                <span>{pageStart + 1}–{pageStart + pageProducts.length} of {displayedProducts.length} products</span>
+              </div>
+              <button className="btn btn-outline" type="button" aria-label="Next product page"
+                disabled={currentPage === pageCount} onClick={() => changePage(currentPage + 1)}>
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </nav>
+          )}
         </div>
       </section>
     </div>

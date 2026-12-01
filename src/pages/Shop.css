@@ -17,6 +17,7 @@
 }
 
 .shop-toolbar {
+  scroll-margin-top: 6rem;
   display: grid;
   grid-template-columns: minmax(16rem, 1fr) auto auto auto;
   align-items: end;
@@ -36,6 +37,28 @@
   font-weight: 600;
   white-space: nowrap;
 }
+
+.shop-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.5rem, 3vw, 1rem);
+  margin-top: var(--space-xl);
+}
+
+.shop-pagination .btn {
+  width: 2.875rem;
+  flex: 0 0 auto;
+  padding-inline: 0;
+}
+
+.shop-page-count {
+  display: grid;
+  color: var(--color-primary);
+  text-align: center;
+}
+
+.shop-page-count span { color: var(--color-text-muted); font-size: .8125rem; }
 
 @media (max-width: 68rem) {
   .shop-toolbar {
