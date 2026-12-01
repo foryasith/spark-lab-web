@@ -73,6 +73,23 @@
   font-weight: 700;
 }
 
+@media (max-width: 42rem) {
+  .project-builder-grid .project-card {
+    padding: clamp(.625rem, 3vw, 1rem);
+    overflow-wrap: anywhere;
+  }
+
+  .project-builder-grid .project-card-icon { width: 2.5rem; height: 2.5rem; }
+  .project-builder-grid .project-difficulty {
+    position: static;
+    margin-top: var(--space-xs);
+  }
+  .project-builder-grid .project-card h2 { margin-top: var(--space-sm); font-size: .95rem; }
+  .project-builder-grid .project-component-count { margin-top: var(--space-sm); }
+  .project-builder-grid .project-card button { min-height: 2.75rem; padding-top: var(--space-xs); text-align: left; }
+  .project-builder-grid .project-card button svg { flex-shrink: 0; }
+}
+
 @media (hover: hover) {
   .project-card:hover {
     border-color: rgb(18 58 99 / 22%);
