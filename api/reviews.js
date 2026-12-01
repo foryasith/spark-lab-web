@@ -1,7 +1,12 @@
 import googleReviewsStore from './_lib/googleReviewsStore.js'
+import { reviewsEnabled } from '../src/config/reviews.js'
 
 export function createReviewsHandler(store) {
-  return (req, res) => handleReviews(req, res, store)
+  return (req, res) => {
+    if (reviewsEnabled) return handleReviews(req, res, store)
+    res.setHeader('Cache-Control', 'no-store')
+    return res.status(404).json({ error: 'Reviews are currently disabled.' })
+  }
 }
 
 export default createReviewsHandler(googleReviewsStore)
