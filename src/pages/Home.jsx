@@ -1,6 +1,7 @@
 import FeaturedProducts from '../components/home/FeaturedProducts'
 import Hero from '../components/home/Hero'
 import Reviews from '../components/reviews/Reviews'
+import { reviewsEnabled } from '../config/reviews.js'
 import useSeo from '../hooks/useSeo'
 
 function Home() {
@@ -14,7 +15,7 @@ function Home() {
     <>
       <Hero />
       <FeaturedProducts />
-      <Reviews featured />
+      {reviewsEnabled && <Reviews featured />}
     </>
   )
 }

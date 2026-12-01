@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
+import { reviewsEnabled } from '../../config/reviews.js'
 import FloatingWhatsApp from '../common/FloatingWhatsApp'
 import ScrollToTop from '../common/ScrollToTop'
 import ReviewDialog from '../reviews/ReviewDialog'
@@ -15,6 +16,7 @@ function MainLayout() {
   const [reviewCheckout, setReviewCheckout] = useState(null)
 
   useEffect(() => {
+    if (!reviewsEnabled) return
     const controller = new AbortController()
     async function loadReviews() {
       try {
@@ -56,12 +58,18 @@ function MainLayout() {
   }
 
   function openCheckoutReview(checkout) {
+    if (!reviewsEnabled) {
+      window.open(checkout.url, '_blank', 'noopener,noreferrer')
+      checkout.onContinue?.()
+      return
+    }
     setReviewNotice(null)
     setReviewCheckout(checkout)
     reviewDialog.current.showModal()
   }
 
   function handleWhatsAppLink(event) {
+    if (!reviewsEnabled) return
     const link = event.target.closest?.('a[href]')
     if (event.defaultPrevented || link?.hasAttribute('data-review-continue') ||
       !link?.href.startsWith('https://wa.me/')) return
@@ -79,7 +87,7 @@ function MainLayout() {
       </main>
       <FloatingWhatsApp />
       <Footer />
-      <ReviewDialog dialog={reviewDialog} onSaved={saveReview} checkout={reviewCheckout} />
+      {reviewsEnabled && <ReviewDialog dialog={reviewDialog} onSaved={saveReview} checkout={reviewCheckout} />}
       {reviewNotice && <div className="review-notice">
         {reviewNotice.showMessage && <span role="status">Your review was published.</span>}
         {reviewNotice.checkout && <a href={reviewNotice.checkout.url} target="_blank"

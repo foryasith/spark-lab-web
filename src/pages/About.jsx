@@ -1,6 +1,7 @@
 import { Boxes, CircleArrowRight, Headphones, Lightbulb, Wrench } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import Reviews from '../components/reviews/Reviews'
+import { reviewsEnabled } from '../config/reviews.js'
 import useSeo from '../hooks/useSeo'
 import './About.css'
 
@@ -70,7 +71,7 @@ function About() {
         </div>
       </section>
 
-      <Reviews />
+      {reviewsEnabled && <Reviews />}
 
       <section className="about-quick-section section" aria-labelledby="about-quick-title">
         <div className="container">
