@@ -263,7 +263,7 @@
   }
 
   .project-builder-grid {
-    grid-template-columns: 1fr;
+    gap: var(--space-sm);
   }
 
   .project-build-cart-action,
