@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import './Reviews.css'
 
@@ -8,6 +9,20 @@ function Stars({ rating }) {
   </span>
 }
 
+function ReviewItems({ reviews, className }) {
+  return (
+    <ul className={className}>
+      {reviews.map(({ id, name, rating, comment }) => (
+        <li key={id}>
+          <Stars rating={rating} />
+          <strong>{name}</strong>
+          <p>{comment}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function Reviews({ featured = false }) {
   const { reviews, reviewStatus, openReview } = useOutletContext()
   const { hash, key } = useLocation()
@@ -15,9 +30,12 @@ export default function Reviews({ featured = false }) {
   const [filter, setFilter] = useState(0)
   const [sort, setSort] = useState('newest')
   const [page, setPage] = useState(1)
+  const [disclosure, setDisclosure] = useState(null)
+  const expanded = disclosure?.key === key ? disclosure.expanded : hash === '#reviews'
   const newest = (a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)
   const highest = (a, b) => b.rating - a.rating || newest(a, b)
   const ranked = [...reviews].sort(featured || sort === 'highest' ? highest : newest)
+  const topReviews = featured ? [] : [...reviews].sort(highest).slice(0, 4)
   const filtered = filter ? ranked.filter((review) => review.rating === filter) : ranked
   const pageCount = Math.max(1, Math.ceil(filtered.length / 5))
   const currentPage = Math.min(page, pageCount)
@@ -27,29 +45,21 @@ export default function Reviews({ featured = false }) {
     : 0
 
   useEffect(() => {
-    const details = panel.current
-    if (hash !== '#reviews' || !details) return
-    details.open = true
-    const frame = requestAnimationFrame(() => details.scrollIntoView())
+    const section = panel.current
+    if (hash !== '#reviews' || !section) return
+    const frame = requestAnimationFrame(() => section.scrollIntoView())
     return () => cancelAnimationFrame(frame)
   }, [hash, key])
 
-  const list = (
+  function showReviews(expanded) {
+    setDisclosure({ key, expanded })
+  }
+
+  const status = (
     <>
       {reviewStatus === 'loading' && <p role="status">Loading reviews…</p>}
       {reviewStatus === 'error' && <p role="status">Reviews are temporarily unavailable.</p>}
-      {reviewStatus === 'ready' && !visible.length && <p>{reviews.length ? 'No reviews match this rating.' : 'No reviews yet.'}</p>}
-      {visible.length > 0 && (
-        <ul className="review-list">
-          {visible.map(({ id, name, rating, comment }) => (
-            <li key={id}>
-              <Stars rating={rating} />
-              <strong>{name}</strong>
-              <p>{comment}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {reviewStatus === 'ready' && !reviews.length && <p>No reviews yet.</p>}
     </>
   )
 
@@ -57,17 +67,21 @@ export default function Reviews({ featured = false }) {
     <section className="section reviews-section">
       <div className="container">
         {featured ? (
-          <>
+          <div className="review-featured-panel">
             <h2>Top customer reviews</h2>
-            {list}
+            {status}
+            {visible.length > 0 && <ReviewItems reviews={visible} className="review-featured-grid" />}
             <div className="review-actions">
               <Link to="/about#reviews" className="btn btn-outline">See all reviews</Link>
               <button type="button" className="btn btn-secondary" onClick={openReview}>Write a review</button>
             </div>
-          </>
+          </div>
         ) : (
-          <details id="reviews" className="review-panel" ref={panel}>
-            <summary>Ratings &amp; Reviews <span>{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span></summary>
+          <section id="reviews" className="review-panel" ref={panel} aria-labelledby="reviews-title">
+            <header className="review-panel-heading">
+              <h2 id="reviews-title">Ratings &amp; Reviews</h2>
+              <span>{reviews.length} {reviews.length === 1 ? 'review' : 'reviews'}</span>
+            </header>
             <div className="review-overview">
               <div>
                 <div className="review-average">{average.toFixed(1)}<small>/5</small></div>
@@ -83,31 +97,60 @@ export default function Reviews({ featured = false }) {
                   </div>
                 })}
               </div>
+              {topReviews.length > 0 && <ReviewItems reviews={topReviews} className="review-preview" />}
             </div>
             <div className="review-toolbar">
               <label>Rating
-                <select value={filter} onChange={(event) => { setFilter(Number(event.target.value)); setPage(1) }}>
+                <select value={filter} onChange={(event) => {
+                  setFilter(Number(event.target.value))
+                  setPage(1)
+                  showReviews(true)
+                }}>
                   <option value={0}>All stars</option>
                   {[5, 4, 3, 2, 1].map((value) => <option key={value}>{value}</option>)}
                 </select>
               </label>
               <label>Sort by
-                <select value={sort} onChange={(event) => { setSort(event.target.value); setPage(1) }}>
+                <select value={sort} onChange={(event) => {
+                  setSort(event.target.value)
+                  setPage(1)
+                  showReviews(true)
+                }}>
                   <option value="newest">Newest</option>
                   <option value="highest">Highest rating</option>
                 </select>
               </label>
               <button type="button" className="btn btn-secondary" onClick={openReview}>Write a review</button>
+              <button
+                type="button"
+                className="review-expand-button"
+                aria-expanded={expanded}
+                aria-controls="all-reviews"
+                aria-label={expanded ? 'Collapse all reviews' : 'Expand all reviews'}
+                onClick={() => showReviews(!expanded)}
+              >
+                {expanded ? <ChevronUp aria-hidden="true" size={20} /> : <ChevronDown aria-hidden="true" size={20} />}
+              </button>
             </div>
-            {list}
-            {pageCount > 1 && (
-              <nav className="review-pagination" aria-label="Review pages">
-                <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
-                <span aria-live="polite">Page {currentPage} of {pageCount}</span>
-                <button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button>
-              </nav>
-            )}
-          </details>
+            {status}
+            <div id="all-reviews" hidden={!expanded}>
+              {visible.length > 0 && <ReviewItems reviews={visible} className="review-list" />}
+              {reviews.length > 0 && visible.length === 0 && <p>No reviews match this rating.</p>}
+              {pageCount > 1 && (
+                <nav className="review-pagination" aria-label="Review pages">
+                  <button type="button" aria-label="Previous review page" disabled={currentPage === 1}
+                    onClick={() => setPage(currentPage - 1)}>
+                    <ChevronLeft size={20} aria-hidden="true" />
+                  </button>
+                  <span aria-live="polite">Page {currentPage} of {pageCount}</span>
+                  <button type="button" aria-label="Next review page" disabled={currentPage === pageCount}
+                    onClick={() => setPage(currentPage + 1)}>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </div>
+          </section>
         )}
       </div>
     </section>
