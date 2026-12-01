@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/product/ProductGrid'
 import ProductSearch from '../components/shop/ProductSearch'
 import ShopFilters from '../components/shop/ShopFilters'
@@ -24,6 +24,7 @@ function Shop() {
   const [searchTerm, setSearchTerm] = useState('')
   const [availability, setAvailability] = useState('all')
   const [sortOption, setSortOption] = useState('featured')
+  const sourcingDialog = useRef(null)
   const categoryOptions = useMemo(
     () => [...new Set([...shopCategoryNames, ...getProductCategories(products)])].sort(
       (firstCategory, secondCategory) => firstCategory.localeCompare(secondCategory),
@@ -43,6 +44,18 @@ function Shop() {
   const displayedProducts = sortProducts(filteredProducts, sortOption)
   const searchIsActive = searchTerm.trim().length > 0
   const filtersAreActive = selectedCategory !== 'all' || availability !== 'all'
+
+  useEffect(() => {
+    const dialog = sourcingDialog.current
+    if (!dialog || dialog.open) return
+    try {
+      if (sessionStorage.getItem('spark-lab:shop-sourcing-tip')) return
+      sessionStorage.setItem('spark-lab:shop-sourcing-tip', 'seen')
+    } catch {
+      // The dialog can still open when session storage is unavailable.
+    }
+    dialog.showModal()
+  }, [])
 
   useEffect(() => {
     if (searchTerm.trim()) {
@@ -77,6 +90,21 @@ function Shop() {
 
   return (
     <div className="shop-page tech-grid">
+      <dialog ref={sourcingDialog} className="shop-sourcing-dialog" aria-labelledby="shop-sourcing-title"
+        aria-describedby="shop-sourcing-description">
+        <form id="shop-sourcing-dismiss" method="dialog">
+          <button className="shop-sourcing-close" aria-label="Close component sourcing tip" autoFocus>
+            ×
+          </button>
+        </form>
+        <h2 id="shop-sourcing-title">Can’t find a component?</h2>
+        <p id="shop-sourcing-description">
+          Add any missing components to your cart and send us your list on WhatsApp.
+          We’d love to help you source the parts you need for your build.
+        </p>
+        <Link className="btn btn-secondary" to="/cart#missing-components">Request a component</Link>
+        <button className="shop-sourcing-back" type="submit" form="shop-sourcing-dismiss">Keep shopping</button>
+      </dialog>
       <section className="shop-catalog section" aria-label="Product catalog">
         <div className="container">
           {warning && <p className="shop-catalog-warning" role="status">{warning}</p>}

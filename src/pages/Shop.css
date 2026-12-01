@@ -67,3 +67,71 @@
     width: 100%;
   }
 }
+.shop-sourcing-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(26rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  margin: auto;
+  padding: 3rem 1.5rem 1.5rem;
+  border: 1px solid var(--color-gold);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.shop-sourcing-dialog::backdrop { background: rgb(12 24 38 / 48%); }
+.shop-sourcing-dialog h2 { font-size: 1.4rem; }
+.shop-sourcing-dialog p {
+  max-width: 35ch;
+  margin: var(--space-sm) auto var(--space-lg);
+  color: var(--color-text-muted);
+  font-size: .9375rem;
+}
+.shop-sourcing-dialog .btn { width: 100%; }
+
+.shop-sourcing-close {
+  position: absolute;
+  inset: .375rem .375rem auto auto;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.shop-sourcing-close:hover { background: var(--color-surface); }
+
+.shop-sourcing-back { display: none; }
+
+@media (max-width: 40rem) {
+  .shop-sourcing-dialog {
+    width: min(21rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    padding: 3.25rem 1.25rem 1rem;
+  }
+
+  .shop-sourcing-dialog h2 { font-size: 1.25rem; }
+  .shop-sourcing-dialog .btn { width: auto; max-width: 100%; }
+  .shop-sourcing-back {
+    display: block;
+    min-height: 2.75rem;
+    margin: .25rem auto 0;
+    padding-inline: .75rem;
+    border: 0;
+    background: transparent;
+    color: var(--color-secondary);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+  }
+}

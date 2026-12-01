@@ -62,6 +62,8 @@
   gap: var(--space-md);
 }
 
+.cart-layout-sourcing { grid-template-columns: minmax(0, 30rem); justify-content: center; }
+
 .cart-summary {
   position: sticky;
   top: 6rem;
@@ -92,6 +94,7 @@
 }
 
 .cart-missing-components {
+  scroll-margin-top: 6rem;
   margin-top: var(--space-md);
   padding: var(--space-sm);
   border: 1px solid var(--color-border);

@@ -60,9 +60,9 @@ export function createWhatsAppCartMessage(cartItems, missingComponents = []) {
   const messageLines = [
     'Hello Spark Lab,',
     '',
-    'I would like to order these products:',
-    '',
   ]
+
+  if (cartItems.length > 0) messageLines.push('I would like to order these products:', '')
 
   cartItems.forEach(({ product, quantity }, index) => {
     const productName = String(product?.name ?? '').trim() || 'Product inquiry'

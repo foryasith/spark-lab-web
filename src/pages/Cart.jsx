@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MessageCircle, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useLocation, useOutletContext } from 'react-router-dom'
 import CartItem from '../components/cart/CartItem'
 import EmptyState from '../components/common/EmptyState'
 import useCart from '../hooks/useCart'
@@ -18,8 +18,18 @@ function Cart() {
   })
   const { cartItems, cartCount, cartSubtotal, clearCart, missingComponents, setMissingComponents } = useCart()
   const { openCheckoutReview } = useOutletContext()
+  const { hash } = useLocation()
+  const missingSection = useRef(null)
   const [componentDraft, setComponentDraft] = useState('')
   const componentName = componentDraft.trim()
+  const hasCartItems = cartItems.length > 0
+  const isSourcingLink = hash === '#missing-components'
+
+  useEffect(() => {
+    if (!isSourcingLink) return
+    const frame = requestAnimationFrame(() => missingSection.current?.scrollIntoView({ block: 'start' }))
+    return () => cancelAnimationFrame(frame)
+  }, [isSourcingLink])
 
   function addMissingComponent(event) {
     event.preventDefault()
@@ -28,7 +38,7 @@ function Cart() {
     setComponentDraft('')
   }
 
-  if (cartItems.length === 0) {
+  if (!hasCartItems && !isSourcingLink && missingComponents.length === 0) {
     return (
       <section className="cart-empty page-view tech-background section">
         <div className="container">
@@ -68,12 +78,12 @@ function Cart() {
       </section>
 
       <section className="cart-content section" aria-label="Shopping cart items">
-        <div className="container cart-layout">
-          <div className="cart-items">
+        <div className={hasCartItems ? 'container cart-layout' : 'container cart-layout cart-layout-sourcing'}>
+          {hasCartItems && <div className="cart-items">
             {cartItems.map((item) => (
               <CartItem key={item.product.product_id} item={item} />
             ))}
-          </div>
+          </div>}
 
           <aside className="cart-summary" aria-labelledby="cart-summary-title">
             <h2 id="cart-summary-title">Cart Summary</h2>
@@ -81,7 +91,8 @@ function Cart() {
               <span>Subtotal</span>
               <strong>{formatPriceLkr(cartSubtotal)}</strong>
             </div>
-            <section className="cart-missing-components" aria-labelledby="cart-missing-title">
+            <section id="missing-components" ref={missingSection}
+              className="cart-missing-components" aria-labelledby="cart-missing-title">
               <h3 id="cart-missing-title">Add any missing component</h3>
               <form className="cart-missing-form" onSubmit={addMissingComponent}>
                 <input
@@ -115,6 +126,7 @@ function Cart() {
             <button
               type="button"
               className="btn btn-primary cart-checkout-button"
+              disabled={!hasCartItems && !missingComponents.length && !componentName}
               onClick={() => openCheckoutReview({
                 url: createWhatsAppCartUrl(
                   cartItems,
