@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { reviewsEnabled } from '../../config/reviews.js'
+import useSeasonalTheme from '../../hooks/useSeasonalTheme'
 import FloatingWhatsApp from '../common/FloatingWhatsApp'
 import ScrollToTop from '../common/ScrollToTop'
 import ReviewDialog from '../reviews/ReviewDialog'
@@ -9,6 +10,7 @@ import Navbar from './Navbar'
 import './MainLayout.css'
 
 function MainLayout() {
+  const activeTheme = useSeasonalTheme()
   const reviewDialog = useRef(null)
   const [reviews, setReviews] = useState([])
   const [reviewStatus, setReviewStatus] = useState('loading')
@@ -81,9 +83,9 @@ function MainLayout() {
     <div className="site-shell" onClick={handleWhatsAppLink}>
       <ScrollToTop />
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Navbar />
+      <Navbar seasonalCartIcon={activeTheme?.cartIcon} />
       <main id="main-content" className="site-main" tabIndex="-1">
-        <Outlet context={{ reviews, reviewStatus, openReview, openCheckoutReview }} />
+        <Outlet context={{ reviews, reviewStatus, openReview, openCheckoutReview, activeTheme }} />
       </main>
       <FloatingWhatsApp />
       <Footer />
