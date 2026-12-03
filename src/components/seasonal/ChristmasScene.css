@@ -1,0 +1,89 @@
+.christmas-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.christmas-flake {
+  position: absolute;
+  top: 0;
+  left: var(--flake-left);
+  color: var(--color-text-muted);
+  opacity: .48;
+  animation: christmas-fall var(--flake-duration) var(--flake-delay) linear infinite;
+}
+.christmas-flake :is(svg, img) { width: var(--flake-size); height: var(--flake-size); object-fit: contain; }
+.christmas-flake img { filter: grayscale(1) brightness(.52); }
+.christmas-flake img[hidden] { display: none; }
+.christmas-scene[data-compact="true"] { z-index: 2; border-radius: inherit; }
+.christmas-scene[data-compact="true"] .christmas-flake {
+  top: var(--flake-rest-top);
+  opacity: .56;
+  animation: christmas-compact-drift var(--flake-duration) var(--flake-delay) linear infinite;
+}
+.christmas-scene[data-compact="true"] .christmas-flake:nth-child(even) {
+  top: auto;
+  bottom: var(--flake-rest-top);
+  animation-direction: reverse;
+}
+.christmas-scene[data-compact="true"] .christmas-flake :is(svg, img) {
+  width: clamp(.75rem, 1.3vw, 1rem);
+  height: clamp(.75rem, 1.3vw, 1rem);
+}
+@keyframes christmas-compact-drift {
+  from { left: -1rem; transform: rotate(-25deg); }
+  to { left: calc(100% + 1rem); transform: rotate(65deg); }
+}
+.christmas-sleigh {
+  position: absolute;
+  top: 86%;
+  left: 5%;
+  width: clamp(5rem, 16vw, 12rem);
+  height: auto;
+  max-height: 6rem;
+  object-fit: contain;
+  animation: christmas-flight 18s 1s linear infinite backwards;
+}
+.christmas-sleigh[hidden] { display: none; }
+.christmas-motion-toggle {
+  position: absolute;
+  z-index: 2;
+  bottom: .5rem;
+  left: clamp(.75rem, 3vw, 2rem);
+  min-height: 2.75rem;
+  padding-inline: .6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.christmas-scene[data-paused="true"] :is(.christmas-flake, .christmas-sleigh) {
+  animation-play-state: paused;
+}
+@keyframes christmas-fall {
+  from { top: -8%; transform: translateX(-.5rem) rotate(0deg); }
+  to { top: 105%; transform: translateX(1.5rem) rotate(100deg); }
+}
+@keyframes christmas-flight {
+  0% { left: 5%; top: 86%; transform: translate(-50%, -50%) scale(1); opacity: 0; }
+  5% { opacity: 1; }
+  27% { left: 35%; top: 88%; transform: translate(-50%, -50%) scale(.95); }
+  48% { left: 64%; top: 85%; transform: translate(-50%, -50%) scale(.9); }
+  61% { left: 82%; top: 86%; transform: translate(-50%, -50%) scale(.84); }
+  70% { left: 91%; top: 76%; transform: translate(-50%, -50%) rotate(-9deg) scale(.78); }
+  77% { left: 97%; top: 61%; transform: translate(-50%, -50%) rotate(-16deg) scale(.72); opacity: 1; }
+  82%, 100% { left: 104%; top: 49%; transform: translate(-50%, -50%) rotate(-18deg) scale(.68); opacity: 0; }
+}
+@media (max-width: 40rem) {
+  .christmas-flake { left: var(--flake-mobile-left); }
+  .christmas-flake:nth-child(n + 7) { display: none; }
+  .christmas-sleigh { width: clamp(4.5rem, 19vw, 7rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-scene, .christmas-motion-toggle { display: none; }
+  .christmas-scene[data-compact="true"] { display: block; }
+  .christmas-scene[data-compact="true"] .christmas-flake { animation: none; transform: translateX(-50%); }
+}
