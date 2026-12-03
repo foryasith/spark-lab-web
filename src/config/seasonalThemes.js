@@ -64,7 +64,7 @@ export function selectSeasonalTheme(rows, date) {
       priority: Number(row.priority) || 0,
       snowflakeImages: (row.snowflake_image || row.snowflake_images || '').split('|').map(imageUrl).filter(Boolean),
       sleighImage: imageUrl(row.sleigh_image),
-      cartIcon: imageUrl(row.cart_icon),
+      cartIcon: imageUrl(row.cart_icon) || '/christmas/cart-sleigh.png',
     }]
   }).sort((a, b) => b.priority - a.priority)
 
