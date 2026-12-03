@@ -5,6 +5,7 @@ import { reviewsEnabled } from '../config/reviews.js'
 import useSeo from '../hooks/useSeo'
 
 function Home() {
+  const { activeTheme } = useOutletContext()
   useSeo({
     title: 'Spark Lab | IoT, Robotics & Electronics Components Sri Lanka',
     description:
@@ -13,7 +14,7 @@ function Home() {
 
   return (
     <>
-      <Hero />
+      <Hero seasonalTheme={activeTheme} />
       <FeaturedProducts />
       {reviewsEnabled && <Reviews featured />}
     </>
@@ -21,3 +22,4 @@ function Home() {
 }
 
 export default Home
+import { useOutletContext } from 'react-router-dom'

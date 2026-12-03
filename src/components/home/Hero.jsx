@@ -2,6 +2,7 @@ import { GraduationCap, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import makerHeroImage from '../../assets/images/spark-lab-maker-hero.png'
 import obstacleRobotImage from '../../assets/images/spark-lab-obstacle-robot.png'
+import ChristmasScene from '../seasonal/ChristmasScene'
 import './Hero.css'
 
 const trustItems = [
@@ -10,9 +11,10 @@ const trustItems = [
   { label: 'Quality Components', Icon: ShieldCheck },
 ]
 
-function Hero() {
+function Hero({ seasonalTheme }) {
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
+      {seasonalTheme?.theme === 'christmas' && <ChristmasScene event={seasonalTheme} />}
       <div className="container hero-layout">
         <div className="hero-content">
           <h1 id="home-hero-title" className="hero-title">
