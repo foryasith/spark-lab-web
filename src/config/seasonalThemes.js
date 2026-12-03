@@ -1,3 +1,6 @@
+// Master switch for Christmas UI. The Sheet still schedules the Home, Shop, and cart effects.
+export const ENABLE_CHRISTMAS_THEME = true
+
 export const seasonalCalendarUrl = import.meta.env?.VITE_SEASONAL_THEMES_CSV_URL ||
   'https://docs.google.com/spreadsheets/d/e/2PACX-1vS-jix-buLNMtMC9RWeQAsA6Rs68FO9N0cImNaIZbPXBq_QWaLeVCefYR3wMCJxVCgK9ghiCtq6X5E1/pub?gid=176741159&single=true&output=csv'
 

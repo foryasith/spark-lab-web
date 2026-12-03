@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { colomboDate, seasonalCalendarUrl, selectSeasonalTheme } from '../config/seasonalThemes.js'
+import { ENABLE_CHRISTMAS_THEME, colomboDate, seasonalCalendarUrl, selectSeasonalTheme } from '../config/seasonalThemes.js'
 import { fetchGoogleSheetRows } from '../services/googleSheets.js'
 
 export default function useSeasonalTheme() {
@@ -7,6 +7,7 @@ export default function useSeasonalTheme() {
   const [date, setDate] = useState(colomboDate)
 
   useEffect(() => {
+    if (!ENABLE_CHRISTMAS_THEME) return
     const controller = new AbortController()
     fetchGoogleSheetRows({ url: seasonalCalendarUrl, signal: controller.signal })
       .then((result) => { if (!controller.signal.aborted) setRows(result) })
