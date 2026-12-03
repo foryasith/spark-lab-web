@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/product/ProductGrid'
+import ChristmasScene from '../components/seasonal/ChristmasScene'
 import ProductSearch from '../components/shop/ProductSearch'
 import ShopFilters from '../components/shop/ShopFilters'
 import ShopSort from '../components/shop/ShopSort'
@@ -23,6 +24,7 @@ function Shop() {
       'Browse development boards, sensors, modules, motors, robotics parts and prototyping supplies at Spark Lab Sri Lanka.',
   })
   const [searchParams, setSearchParams] = useSearchParams()
+  const { activeTheme } = useOutletContext()
   const { products, isLoading, error, warning, reload } = useCatalog()
   const [searchTerm, setSearchTerm] = useState('')
   const [availability, setAvailability] = useState('all')
@@ -141,6 +143,7 @@ function Shop() {
         <div className="container">
           {warning && <p className="shop-catalog-warning" role="status">{warning}</p>}
           <div className="shop-toolbar" role="group" aria-label="Shop filters" tabIndex={-1} ref={toolbar}>
+            {activeTheme?.theme === 'christmas' && <ChristmasScene event={activeTheme} compact />}
             <ProductSearch
               value={searchTerm}
               onChange={changeSearch}

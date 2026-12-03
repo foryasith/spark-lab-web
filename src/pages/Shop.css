@@ -17,6 +17,7 @@
 }
 
 .shop-toolbar {
+  position: relative;
   scroll-margin-top: 6rem;
   display: grid;
   grid-template-columns: minmax(16rem, 1fr) auto auto auto;
@@ -28,6 +29,20 @@
   border-radius: var(--radius-lg);
   background: var(--color-white);
   box-shadow: var(--shadow-sm);
+}
+
+.shop-toolbar > :not(.christmas-scene) { z-index: 1; }
+
+.shop-toolbar:has(> .christmas-scene) { padding-block: max(var(--space-lg), 1.875rem); }
+
+.shop-toolbar > .christmas-motion-toggle {
+  z-index: 3;
+  right: .625rem;
+  bottom: .15rem;
+  left: auto;
+  width: auto;
+  min-height: 1.6rem;
+  font-size: .6875rem;
 }
 
 .shop-result-count {
