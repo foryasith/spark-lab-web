@@ -1,5 +1,5 @@
 .site-header:has(> .christmas-navbar-decoration) {
-  --christmas-navbar-height: 1.5rem;
+  --christmas-navbar-height: 1.6875rem;
 }
 
 .christmas-navbar-decoration {
@@ -62,12 +62,13 @@
 
 @media (max-width: 70rem) {
   .site-header:has(> .christmas-navbar-decoration) { --christmas-navbar-height: 1.25rem; }
+  .christmas-navbar-led { --led-height: .48rem; }
   .christmas-navbar-led:nth-of-type(even) { display: none; }
 }
 
 @media (max-width: 40rem) {
-  .site-header:has(> .christmas-navbar-decoration) { --christmas-navbar-height: 1rem; }
-  .christmas-navbar-decoration { margin-top: -.25rem; }
+  .site-header:has(> .christmas-navbar-decoration) { --christmas-navbar-height: 1.125rem; }
+  .christmas-navbar-decoration { margin-top: -.4375rem; }
   .christmas-navbar-led {
     --led-width: .28rem;
     --led-height: .4rem;
