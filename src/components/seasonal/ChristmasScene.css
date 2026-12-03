@@ -112,3 +112,91 @@
   .christmas-scene[data-compact="true"] { display: block; }
   .christmas-scene[data-compact="true"] .christmas-flake { animation: none; transform: translateX(-50%); }
 }
+
+.christmas-robot-surprise {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.christmas-robot-hat {
+  position: absolute;
+  top: 14%;
+  left: 29%;
+  width: min(23%, 7.25rem);
+  opacity: 0;
+  transform: translate(-50%, -100%) rotate(10deg);
+}
+
+.christmas-robot-hat svg { display: block; width: 100%; }
+.christmas-robot-surprise:where([data-ready="true"]) .christmas-robot-hat {
+  animation: christmas-robot-hat-drop 600ms ease-out both;
+}
+
+.christmas-robot-bubble {
+  position: absolute;
+  top: -27%;
+  left: -24%;
+  display: grid;
+  isolation: isolate;
+  width: min(61%, 16rem);
+  min-height: 6rem;
+  place-content: center;
+  gap: .2rem;
+  padding: .9rem 1.5rem 1.55rem;
+  color: var(--color-primary);
+  font-size: clamp(.7rem, 1.2vw, .875rem);
+  line-height: 1.3;
+  text-align: center;
+  animation: christmas-robot-bubble 4s .8s ease-in-out both;
+}
+
+.christmas-robot-bubble strong { font-size: 1.15em; }
+.christmas-robot-bubble svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--color-white);
+  stroke: var(--color-gold);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 3px rgb(10 39 71 / 10%));
+}
+
+@keyframes christmas-robot-hat-drop {
+  0% { opacity: 0; transform: translate(-50%, -150%) rotate(-2deg); }
+  62% { opacity: 1; transform: translate(-50%, -94%) rotate(12deg); }
+  82% { transform: translate(-50%, -105%) rotate(8deg); }
+  100% { opacity: 1; transform: translate(-50%, -100%) rotate(10deg); }
+}
+
+@keyframes christmas-robot-bubble {
+  0% { opacity: 0; transform: translateY(.35rem) scale(.96); }
+  10%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-.4rem) scale(1); }
+}
+
+@media (min-width: 64.01rem) and (max-width: 76rem) {
+  .christmas-robot-bubble { top: -23%; left: -14%; }
+}
+
+@media (max-width: 64rem) {
+  .christmas-robot-bubble { top: 0; right: 0; left: auto; width: min(49%, 15rem); }
+  .christmas-robot-bubble svg { transform: scaleX(-1); }
+}
+
+@media (max-width: 34rem) {
+  .christmas-robot-hat { top: 16%; width: 20%; }
+  .christmas-robot-bubble { min-height: 4.625rem; padding: .6rem .85rem 1.15rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-robot-surprise .christmas-robot-hat {
+    opacity: 1;
+    animation: none;
+  }
+  .christmas-robot-bubble { display: none; }
+}

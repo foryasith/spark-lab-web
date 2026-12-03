@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { GraduationCap, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import makerHeroImage from '../../assets/images/spark-lab-maker-hero.webp'
 import obstacleRobotImage from '../../assets/images/spark-lab-obstacle-robot.webp'
 import ChristmasScene, { ChristmasSleigh } from '../seasonal/ChristmasScene'
+import ChristmasRobotSurprise from '../seasonal/ChristmasRobotSurprise'
 import './Hero.css'
 
 const trustItems = [
@@ -12,6 +14,15 @@ const trustItems = [
 ]
 
 function Hero({ seasonalTheme }) {
+  const [assemblyComplete, setAssemblyComplete] = useState(false)
+  const [robotLoaded, setRobotLoaded] = useState(false)
+
+  function handleAssemblyEnd(event) {
+    if (event.target === event.currentTarget && event.animationName === 'hero-assembly-ready') {
+      setAssemblyComplete(true)
+    }
+  }
+
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
       {seasonalTheme?.theme === 'christmas' && <ChristmasScene event={seasonalTheme} />}
@@ -58,6 +69,7 @@ function Hero({ seasonalTheme }) {
           <div className="hero-image-glow" aria-hidden="true" />
           <div
             className="hero-image-wrap hero-component-assembly"
+            onAnimationEnd={handleAssemblyEnd}
             role="img"
             aria-label="Electronics components assembling into a finished obstacle-avoiding robot"
           >
@@ -94,9 +106,13 @@ function Hero({ seasonalTheme }) {
             <img
               className="hero-product-image hero-final-robot"
               src={obstacleRobotImage}
+              onLoad={() => setRobotLoaded(true)}
               alt=""
               aria-hidden="true"
             />
+            {seasonalTheme?.theme === 'christmas' && robotLoaded && (
+              <ChristmasRobotSurprise ready={assemblyComplete} />
+            )}
           </div>
           <span className="hero-circuit-node hero-circuit-node-top" aria-hidden="true" />
           <span className="hero-circuit-node hero-circuit-node-bottom" aria-hidden="true" />
