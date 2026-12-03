@@ -2,7 +2,7 @@ import { GraduationCap, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import makerHeroImage from '../../assets/images/spark-lab-maker-hero.png'
 import obstacleRobotImage from '../../assets/images/spark-lab-obstacle-robot.png'
-import ChristmasScene from '../seasonal/ChristmasScene'
+import ChristmasScene, { ChristmasSleigh } from '../seasonal/ChristmasScene'
 import './Hero.css'
 
 const trustItems = [
@@ -25,6 +25,12 @@ function Hero({ seasonalTheme }) {
             Find electronics, IoT components, robotics parts and maker tools for
             your next build — made for students, makers and innovators.
           </p>
+
+          {seasonalTheme?.theme === 'christmas' && seasonalTheme.sleighImage && (
+            <div className="christmas-mobile-sleigh-lane" aria-hidden="true">
+              <ChristmasSleigh key={seasonalTheme.sleighImage} source={seasonalTheme.sleighImage} />
+            </div>
+          )}
 
           <div className="hero-actions">
             <Link className="btn btn-primary" to="/shop">

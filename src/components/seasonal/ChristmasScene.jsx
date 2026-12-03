@@ -18,6 +18,13 @@ function SnowflakeIcon({ source }) {
   )
 }
 
+export function ChristmasSleigh({ source }) {
+  return (
+    <img className="christmas-sleigh" src={source} alt=""
+      onError={(event) => { event.currentTarget.hidden = true }} />
+  )
+}
+
 export default function ChristmasScene({ event, compact = false }) {
   const [paused, setPaused] = useState(false)
 
@@ -41,8 +48,7 @@ export default function ChristmasScene({ event, compact = false }) {
           )
         })}
         {!compact && event.sleighImage && (
-          <img key={event.sleighImage} className="christmas-sleigh" src={event.sleighImage} alt=""
-            onError={(event) => { event.currentTarget.hidden = true }} />
+          <ChristmasSleigh key={event.sleighImage} source={event.sleighImage} />
         )}
       </div>
       <button className="christmas-motion-toggle" type="button" onClick={() => setPaused(!paused)}>

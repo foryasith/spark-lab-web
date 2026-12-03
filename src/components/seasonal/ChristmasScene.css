@@ -45,6 +45,7 @@
   animation: christmas-flight 18s 1s linear infinite backwards;
 }
 .christmas-sleigh[hidden] { display: none; }
+.christmas-mobile-sleigh-lane { display: none; }
 .christmas-motion-toggle {
   position: absolute;
   z-index: 2;
@@ -61,6 +62,9 @@
   cursor: pointer;
 }
 .christmas-scene[data-paused="true"] :is(.christmas-flake, .christmas-sleigh) {
+  animation-play-state: paused;
+}
+.home-hero:has(> .christmas-scene[data-paused="true"]) .christmas-mobile-sleigh-lane .christmas-sleigh {
   animation-play-state: paused;
 }
 @keyframes christmas-fall {
@@ -80,10 +84,32 @@
 @media (max-width: 40rem) {
   .christmas-flake { left: var(--flake-mobile-left); }
   .christmas-flake:nth-child(n + 7) { display: none; }
-  .christmas-sleigh { width: clamp(4.5rem, 19vw, 7rem); }
+  .christmas-scene > .christmas-sleigh { display: none; }
+  .christmas-mobile-sleigh-lane {
+    position: relative;
+    display: block;
+    height: 3rem;
+    margin-top: .25rem;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .christmas-mobile-sleigh-lane + .hero-actions { margin-top: .25rem; }
+  .christmas-mobile-sleigh-lane .christmas-sleigh {
+    top: 50%;
+    left: -5.5rem;
+    width: 5.5rem;
+    max-height: 100%;
+    transform: translateY(-50%);
+    animation: christmas-mobile-flight 11s 1s linear infinite backwards;
+  }
+}
+@keyframes christmas-mobile-flight {
+  from { left: -5.5rem; }
+  82%, to { left: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .christmas-scene, .christmas-motion-toggle { display: none; }
+  .christmas-scene, .christmas-motion-toggle, .christmas-mobile-sleigh-lane { display: none; }
+  .christmas-mobile-sleigh-lane + .hero-actions { margin-top: var(--space-xl); }
   .christmas-scene[data-compact="true"] { display: block; }
   .christmas-scene[data-compact="true"] .christmas-flake { animation: none; transform: translateX(-50%); }
 }
