@@ -7,8 +7,10 @@ import {
   X,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
+import { ENABLE_CHRISTMAS_THEME } from '../../config/seasonalThemes.js'
 import useCart from '../../hooks/useCart'
 import Logo from '../common/Logo'
+import ChristmasNavbarDecoration from '../seasonal/ChristmasNavbarDecoration'
 import './Navbar.css'
 
 const navigationItems = [
@@ -196,6 +198,8 @@ function Navbar({ seasonalCartIcon }) {
           </button>
         </div>
       </div>
+
+      {ENABLE_CHRISTMAS_THEME && <ChristmasNavbarDecoration />}
 
       {/* Mobile navigation */}
       <nav

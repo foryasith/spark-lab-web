@@ -394,7 +394,7 @@
   }
 
   .mobile-navigation-inner {
-    max-height: calc(100vh - 4.5rem);
+    max-height: calc(100dvh - 4.5rem - var(--christmas-navbar-height, 0px));
     overflow-y: auto;
   }
 

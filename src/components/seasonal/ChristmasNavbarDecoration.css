@@ -1,0 +1,81 @@
+.site-header:has(> .christmas-navbar-decoration) {
+  --christmas-navbar-height: 1.5rem;
+}
+
+.christmas-navbar-decoration {
+  position: relative;
+  width: 100%;
+  height: var(--christmas-navbar-height);
+  margin-top: -1.45rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.christmas-navbar-decoration svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-gold, #f2b43a);
+  stroke-width: 1;
+  opacity: .72;
+}
+
+.christmas-navbar-led {
+  --led-width: .455rem;
+  --led-height: .725rem;
+  position: absolute;
+  top: var(--led-y);
+  left: var(--led-x);
+  width: var(--led-width);
+  height: var(--led-height);
+  border-radius: 0 0 65% 65%;
+  background: var(--led-color);
+  transform: translate(-50%, 2px);
+}
+
+/* The square contact above each bulb connects it to the wire. */
+.christmas-navbar-led::before {
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  background: var(--color-primary, #0a2747);
+  opacity: .75;
+  content: '';
+}
+
+.christmas-navbar-led::after {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--led-color), transparent 72%);
+  opacity: .25;
+  content: '';
+  animation: christmas-navbar-breathe 0.5s var(--led-delay) ease-in-out infinite;
+}
+
+@keyframes christmas-navbar-breathe {
+  0%, 100% { opacity: .18; transform: scale(.85); }
+  50% { opacity: .65; transform: scale(1.12); }
+}
+
+@media (max-width: 70rem) {
+  .site-header:has(> .christmas-navbar-decoration) { --christmas-navbar-height: 1.25rem; }
+  .christmas-navbar-led:nth-of-type(even) { display: none; }
+}
+
+@media (max-width: 40rem) {
+  .site-header:has(> .christmas-navbar-decoration) { --christmas-navbar-height: 1rem; }
+  .christmas-navbar-decoration { margin-top: -.25rem; }
+  .christmas-navbar-led {
+    --led-width: .28rem;
+    --led-height: .4rem;
+  }
+  .christmas-navbar-led:nth-of-type(n) { display: none; }
+  .christmas-navbar-led:nth-of-type(3n + 2) { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-navbar-led::after { animation: none; }
+}
