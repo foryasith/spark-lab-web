@@ -36,7 +36,21 @@ const navigationItems = [
   },
 ]
 
-function Navbar() {
+function CartIcon({ source }) {
+  const [loaded, setLoaded] = useState(false)
+
+  return (
+    <>
+      {source && (
+        <img className="navbar-seasonal-cart-icon" src={source} alt="" hidden={!loaded}
+          onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />
+      )}
+      {!loaded && <ShoppingCart aria-hidden="true" size={20} strokeWidth={1.8} />}
+    </>
+  )
+}
+
+function Navbar({ seasonalCartIcon }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { cartCount } = useCart()
 
@@ -133,11 +147,7 @@ function Navbar() {
             to="/cart"
             aria-label={`View cart with ${cartCount} items`}
           >
-            <ShoppingCart
-              aria-hidden="true"
-              size={20}
-              strokeWidth={1.8}
-            />
+            <CartIcon key={seasonalCartIcon} source={seasonalCartIcon} />
 
             {cartCount > 0 && (
               <span className="navbar-cart-badge">

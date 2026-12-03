@@ -416,3 +416,10 @@
     transition: none;
   }
 }
+.navbar-seasonal-cart-icon {
+  width: 1.625rem;
+  height: 1.625rem;
+  object-fit: contain;
+}
+
+.navbar-seasonal-cart-icon[hidden] { display: none; }
