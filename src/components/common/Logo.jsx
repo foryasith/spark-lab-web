@@ -1,4 +1,4 @@
-import sparkLabLogo from '../../assets/brand/spark-lab-logo.png'
+import sparkLabLogo from '../../assets/brand/spark-lab-logo.webp'
 import './Logo.css'
 
 const sizeClasses = {

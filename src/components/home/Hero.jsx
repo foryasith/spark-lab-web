@@ -1,7 +1,7 @@
 import { GraduationCap, ShieldCheck, Truck } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import makerHeroImage from '../../assets/images/spark-lab-maker-hero.png'
-import obstacleRobotImage from '../../assets/images/spark-lab-obstacle-robot.png'
+import makerHeroImage from '../../assets/images/spark-lab-maker-hero.webp'
+import obstacleRobotImage from '../../assets/images/spark-lab-obstacle-robot.webp'
 import ChristmasScene, { ChristmasSleigh } from '../seasonal/ChristmasScene'
 import './Hero.css'
 

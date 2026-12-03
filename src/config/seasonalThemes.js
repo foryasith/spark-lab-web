@@ -12,7 +12,7 @@ const bundledChristmasImages = new Map([
   ['16_4JSTnabUTXX4zVvsyCofyNQEhCff0Y', '/christmas/snowflake-3.png'],
   ['1SmeYywRm-jqm1w6_KwBe9b6LMW2Grt2R', '/christmas/snowflake-4.png'],
   ['1Ut6ddc95o8wifhe6vcs5SHOE9F5j6jXc', '/christmas/snowflake-5.png'],
-  ['1tVjz11BcLtR_cGDn6z6DKHGW12jb6CWz', '/christmas/santa-sleigh.png'],
+  ['1tVjz11BcLtR_cGDn6z6DKHGW12jb6CWz', '/christmas/santa-sleigh.webp'],
   ['1FWulAiL7P25agGRTbLCbYZZ3CgBwh5Gc', '/christmas/cart-sleigh.png'],
 ])
 
@@ -34,6 +34,7 @@ function normalizeDate(value = '') {
 
 function imageUrl(value = '') {
   const url = String(value).trim()
+  if (url === '/christmas/santa-sleigh.png') return '/christmas/santa-sleigh.webp'
   if (/^\/(?!\/)[^\s\\]+$/.test(url)) return url
   if (!/^https:\/\/[^\s]+$/i.test(url)) return ''
 
