@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { reviewsEnabled } from '../../config/reviews.js'
+import { ENABLE_CHRISTMAS_NAVBAR_LIGHTS } from '../../config/seasonalThemes.js'
 import useSeasonalTheme from '../../hooks/useSeasonalTheme'
 import FloatingWhatsApp from '../common/FloatingWhatsApp'
 import ScrollToTop from '../common/ScrollToTop'
@@ -83,7 +84,10 @@ function MainLayout() {
     <div className="site-shell" onClick={handleWhatsAppLink}>
       <ScrollToTop />
       <a className="skip-link" href="#main-content">Skip to main content</a>
-      <Navbar seasonalCartIcon={activeTheme?.cartIcon} />
+      <Navbar
+        seasonalCartIcon={activeTheme?.cartIcon}
+        showChristmasDecoration={ENABLE_CHRISTMAS_NAVBAR_LIGHTS && activeTheme?.theme === 'christmas'}
+      />
       <main id="main-content" className="site-main" tabIndex="-1">
         <Outlet context={{ reviews, reviewStatus, openReview, openCheckoutReview, activeTheme }} />
       </main>

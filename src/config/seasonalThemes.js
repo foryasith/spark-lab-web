@@ -1,5 +1,6 @@
-// Master switch for Christmas UI. The Sheet still schedules the Home, Shop, and cart effects.
+// Master switch for Christmas UI. The Sheet schedules when the theme is active.
 export const ENABLE_CHRISTMAS_THEME = true
+export const ENABLE_CHRISTMAS_NAVBAR_LIGHTS = false
 const ENABLE_CHRISTMAS_SLEIGH_FLIGHT = false
 
 export const seasonalCalendarUrl = import.meta.env?.VITE_SEASONAL_THEMES_CSV_URL ||

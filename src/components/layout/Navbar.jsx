@@ -7,7 +7,6 @@ import {
   X,
 } from 'lucide-react'
 import { Link, NavLink } from 'react-router-dom'
-import { ENABLE_CHRISTMAS_THEME } from '../../config/seasonalThemes.js'
 import useCart from '../../hooks/useCart'
 import Logo from '../common/Logo'
 import ChristmasNavbarDecoration from '../seasonal/ChristmasNavbarDecoration'
@@ -52,7 +51,7 @@ function CartIcon({ source }) {
   )
 }
 
-function Navbar({ seasonalCartIcon }) {
+function Navbar({ seasonalCartIcon, showChristmasDecoration }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const { cartCount } = useCart()
 
@@ -199,7 +198,7 @@ function Navbar({ seasonalCartIcon }) {
         </div>
       </div>
 
-      {ENABLE_CHRISTMAS_THEME && <ChristmasNavbarDecoration />}
+      {showChristmasDecoration && <ChristmasNavbarDecoration />}
 
       {/* Mobile navigation */}
       <nav
