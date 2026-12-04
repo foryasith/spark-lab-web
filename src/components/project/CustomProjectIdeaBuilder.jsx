@@ -1,4 +1,4 @@
-import { BrainCircuit, Gauge, Lightbulb, PencilLine, Sparkles, Trash2 } from 'lucide-react'
+import { BrainCircuit, ClipboardList, Gauge, Lightbulb, PencilLine, Sparkles, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import {
   initialProjectIdea,
@@ -210,7 +210,7 @@ function CustomProjectIdeaBuilder({
         </div>
         {children ?? (
           <div className="custom-preview-empty">
-            <Sparkles aria-hidden="true" size={30} strokeWidth={1.4} />
+            <ClipboardList className="custom-preview-icon" aria-hidden="true" size={30} strokeWidth={1.4} />
             <strong>Ready when you are</strong>
             <p>Describe your project and Spark Lab will guide your next steps.</p>
           </div>

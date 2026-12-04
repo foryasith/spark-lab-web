@@ -223,9 +223,7 @@
   text-align: center;
 }
 
-.custom-preview-empty svg {
-  color: var(--color-secondary);
-}
+.custom-preview-icon { color: var(--color-secondary); }
 
 .custom-preview-empty strong,
 .custom-project-prepared strong {
