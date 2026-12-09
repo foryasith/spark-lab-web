@@ -16,7 +16,7 @@ function Cart() {
     description:
       'Review your selected components and proceed with direct WhatsApp ordering from Spark Lab Sri Lanka.',
   })
-  const { cartItems, cartCount, cartSubtotal, clearCart, missingComponents, setMissingComponents } = useCart()
+  const { cartItems, cartCount, cartSubtotal, hasUnpricedItems, clearCart, missingComponents, setMissingComponents } = useCart()
   const { openCheckoutReview } = useOutletContext()
   const { hash } = useLocation()
   const missingSection = useRef(null)
@@ -88,8 +88,8 @@ function Cart() {
           <aside className="cart-summary" aria-labelledby="cart-summary-title">
             <h2 id="cart-summary-title">Cart Summary</h2>
             <div className="cart-summary-row">
-              <span>Subtotal</span>
-              <strong>{formatPriceLkr(cartSubtotal)}</strong>
+              <span>{hasUnpricedItems && cartSubtotal !== null ? 'Confirmed prices subtotal' : 'Subtotal'}</span>
+              <strong>{formatPriceLkr(!hasCartItems && missingComponents.length ? null : cartSubtotal, 'Price on request')}</strong>
             </div>
             <section id="missing-components" ref={missingSection}
               className="cart-missing-components" aria-labelledby="cart-missing-title">

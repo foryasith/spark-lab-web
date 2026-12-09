@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import useCart from '../../hooks/useCart'
-import { formatPriceLkr } from '../../utils/formatPrice'
+import { formatPriceLkr, getCatalogUnitPrice } from '../../utils/formatPrice'
 import {
   getPrimaryProductImage,
   getProductImageAlt,
@@ -26,6 +26,7 @@ function CartItem({ item }) {
   const productSlug = String(product.slug ?? '').trim()
   const productPath = productSlug ? `/product/${productSlug}` : '/shop'
   const sku = String(product.sku ?? '').trim()
+  const unitPrice = getCatalogUnitPrice(product)
 
   const handleImageError = () => {
     if (imgSrc !== PRODUCT_PLACEHOLDER) {
@@ -52,7 +53,7 @@ function CartItem({ item }) {
         {sku && <span>SKU: {sku}</span>}
       </div>
 
-      <p className="cart-item-unit-price">{formatPriceLkr(product.price_lkr)}</p>
+      <p className="cart-item-unit-price">{formatPriceLkr(unitPrice, 'Price on request')}</p>
 
       <QuantitySelector
         quantity={quantity}
@@ -64,7 +65,7 @@ function CartItem({ item }) {
       />
 
       <p className="cart-item-subtotal">
-        {formatPriceLkr(Number(product.price_lkr) * quantity)}
+        {formatPriceLkr(unitPrice === null ? null : unitPrice * quantity, 'Price on request')}
       </p>
 
       <button
