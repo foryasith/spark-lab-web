@@ -111,6 +111,9 @@ export function createMockProjectAdvice(projectData) {
 
   return {
     project_summary: `${projectData.projectName || 'This project'} aims to ${projectData.expectedFunctionality.toLowerCase()} based on the idea described by the builder.`,
+    follow_up_answer: projectData.followUpQuestion
+      ? 'Follow-up answers require the live Project Advisor. This development preview shows a sample project plan.'
+      : '',
     recommended_approach:
       'Start with a small proof of concept: validate the main input, process it on one development board, then add communication, output and power features in separate tested stages.',
     difficulty:

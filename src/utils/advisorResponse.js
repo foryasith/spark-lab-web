@@ -34,6 +34,7 @@ export function normalizeAdvisorResponse(value) {
 
   const normalized = {
     project_summary: cleanString(value.project_summary),
+    follow_up_answer: cleanString(value.follow_up_answer),
     recommended_approach: cleanString(value.recommended_approach),
     difficulty: cleanString(value.difficulty) || 'Needs Confirmation',
     recommended_platform: cleanString(value.recommended_platform) || 'Needs Confirmation',
