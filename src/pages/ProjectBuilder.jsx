@@ -20,6 +20,7 @@ import {
   PencilLine,
   RadioTower,
   Sprout,
+  Star,
   Trash2,
   Waves,
 } from 'lucide-react'
@@ -29,12 +30,14 @@ import ProjectCard from '../components/project/ProjectCard'
 import EmptyState from '../components/common/EmptyState'
 import ErrorState from '../components/common/ErrorState'
 import LoadingState from '../components/common/LoadingState'
-import { projects } from '../data/projects'
+import { projectCategories, projects } from '../data/projects'
 import useCatalog from '../hooks/useCatalog'
 import useCart from '../hooks/useCart'
 import useSeo from '../hooks/useSeo'
 import analytics from '../utils/analytics'
-import { createWhatsAppUrl } from '../utils/whatsapp'
+import { getAllowedQuantity } from '../utils/cartStorage'
+import { createProjectIdeaPrefill, getProjectCartLines, resolveProjectComponents } from '../utils/projectBuild'
+import { loadStarredProjectIds, saveStarredProjectIds } from '../utils/projectStorage'
 import './ProjectBuilder.css'
 
 const projectIcons = {
@@ -60,6 +63,12 @@ const projectIcons = {
 }
 
 const PROJECT_BUILDER_MODE_STORAGE_KEY = 'spark-lab-project-builder-mode'
+const STARRED_CATEGORY = 'starred'
+
+function loadSharedProjectId() {
+  const id = new URLSearchParams(window.location.search).get('project')
+  return projects.find((project) => project.id === id)?.id
+}
 
 function loadBuilderMode() {
   try {
@@ -85,20 +94,39 @@ function ProjectBuilder() {
     description:
       'Get AI recommendations for your electronics and IoT project ideas, match catalog components, and submit request lists to Spark Lab.',
   })
-  const [builderMode, setBuilderMode] = useState(loadBuilderMode)
+  const [selectedProjectId, setSelectedProjectId] = useState(loadSharedProjectId)
+  const [isProjectModalOpen, setIsProjectModalOpen] = useState(Boolean(selectedProjectId))
+  const [builderMode, setBuilderMode] = useState(() => selectedProjectId ? 'explore' : loadBuilderMode())
+  const [projectCategory, setProjectCategory] = useState('')
+  const [starredProjectIds, setStarredProjectIds] = useState(loadStarredProjectIds)
+  const showingStarred = projectCategory === STARRED_CATEGORY
+  const visibleProjects = projects.filter(({ id, categories }) => {
+    if (showingStarred) return starredProjectIds.has(id)
+    return !projectCategory || categories?.includes(projectCategory)
+  })
+  const emptyProjectState = showingStarred
+    ? { title: 'No starred projects yet.', message: 'Tap the star on any project card to save it here.' }
+    : projectCategory
+      ? { title: 'No projects in this category.', message: 'Choose another category or view all projects.' }
+      : { title: 'No project ideas yet.', message: 'New Spark Lab project ideas are being prepared.' }
+
+  useEffect(() => {
+    saveStarredProjectIds(starredProjectIds)
+  }, [starredProjectIds])
 
   useEffect(() => {
     analytics.trackProjectBuilderOpened(builderMode)
     saveBuilderMode(builderMode)
   }, [builderMode])
-  const [selectedProjectId, setSelectedProjectId] = useState(projects[0]?.id)
-  const [isProjectModalOpen, setIsProjectModalOpen] = useState(false)
   const [projectComponentSelection, setProjectComponentSelection] = useState({
     projectId: null,
     slugs: new Set(),
   })
+  const [projectQuantities, setProjectQuantities] = useState(() => new Map())
+  const [customProjectIdea, setCustomProjectIdea] = useState(null)
+  const [projectTrigger, setProjectTrigger] = useState(null)
   const [cartMessage, setCartMessage] = useState('')
-  const { addToCart } = useCart()
+  const { addToCart, cartItems, setMissingComponents } = useCart()
   const { products, isLoading, error, reload } = useCatalog()
 
   const activeProductsBySlug = useMemo(
@@ -112,59 +140,53 @@ function ProjectBuilder() {
   const selectedProject =
     projects.find((project) => project.id === selectedProjectId) ?? projects[0]
 
-  const defaultProjectProductSlugs = useMemo(() => {
-    if (!selectedProject) return new Set()
-
-    return new Set(
-      [...selectedProject.requiredComponents, ...selectedProject.optionalComponents]
-        .map((component) => activeProductsBySlug.get(component.productSlug))
-        .filter((product) => product?.in_stock)
-        .map((product) => product.slug),
-    )
-  }, [activeProductsBySlug, selectedProject])
+  const requiredParts = useMemo(() => resolveProjectComponents(
+    selectedProject?.requiredComponents ?? [], activeProductsBySlug,
+  ), [activeProductsBySlug, selectedProject])
+  const optionalParts = useMemo(() => resolveProjectComponents(
+    selectedProject?.optionalComponents ?? [], activeProductsBySlug,
+  ), [activeProductsBySlug, selectedProject])
+  const projectParts = useMemo(() => [...requiredParts, ...optionalParts], [requiredParts, optionalParts])
+  const defaultProjectProductSlugs = useMemo(() => new Set(projectParts
+    .filter(({ inStock }) => inStock)
+    .map(({ product }) => product.slug)), [projectParts])
 
   const selectedProductSlugs =
     projectComponentSelection.projectId === selectedProject?.id
       ? projectComponentSelection.slugs
       : defaultProjectProductSlugs
 
-  const availableProjectProducts = useMemo(() => {
-    if (!selectedProject) return []
+  const cartLines = useMemo(() => getProjectCartLines(projectParts, selectedProductSlugs, projectQuantities),
+    [projectParts, selectedProductSlugs, projectQuantities])
+  const unavailableParts = projectParts.filter(({ inStock }) => !inStock)
 
-    const projectComponents = [
-      ...selectedProject.requiredComponents,
-      ...selectedProject.optionalComponents,
-    ]
-
-    return [
-      ...new Map(
-        projectComponents
-          .map((component) => activeProductsBySlug.get(component.productSlug))
-          .filter((product) => product?.in_stock)
-          .filter((product) => selectedProductSlugs.has(product.slug))
-          .map((product) => [product.product_id, product]),
-      ).values(),
-    ]
-  }, [activeProductsBySlug, selectedProject, selectedProductSlugs])
-
-  const unavailableProjectComponents = useMemo(() => {
-    if (!selectedProject) return []
-
-    return [...selectedProject.requiredComponents, ...selectedProject.optionalComponents].filter(
-      (component) => {
-        const product = component.productSlug
-          ? activeProductsBySlug.get(component.productSlug)
-          : null
-        return !product || !product.in_stock
-      },
-    )
-  }, [activeProductsBySlug, selectedProject])
-
-  const handleProjectSelect = (projectId) => {
+  const handleProjectSelect = (projectId, trigger) => {
+    setProjectTrigger(trigger)
     setSelectedProjectId(projectId)
     setProjectComponentSelection({ projectId: null, slugs: new Set() })
+    setProjectQuantities(new Map())
     setCartMessage('')
     setIsProjectModalOpen(true)
+  }
+
+  function handleProjectQuantity(product, quantity) {
+    setProjectQuantities((current) => new Map(current).set(product.slug, getAllowedQuantity(product, quantity)))
+    setCartMessage('')
+  }
+
+  function customizeProject() {
+    setCustomProjectIdea(createProjectIdeaPrefill(selectedProject))
+    setIsProjectModalOpen(false)
+    setBuilderMode('custom')
+  }
+
+  function toggleStarredProject(projectId) {
+    setStarredProjectIds((currentIds) => {
+      const nextIds = new Set(currentIds)
+      if (nextIds.has(projectId)) nextIds.delete(projectId)
+      else nextIds.add(projectId)
+      return nextIds
+    })
   }
 
   const handleToggleProduct = (productSlug) => {
@@ -181,29 +203,26 @@ function ProjectBuilder() {
     setCartMessage('')
   }
 
-  const handleAddAvailableParts = () => {
-    availableProjectProducts.forEach((product) => addToCart(product))
-    setCartMessage(
-      `${availableProjectProducts.length} available ${
-        availableProjectProducts.length === 1 ? 'part' : 'parts'
-      } added to your cart.`,
-    )
-  }
+  function addProjectParts(includeMissing) {
+    let unitsAdded = 0
+    for (const { product, quantity } of cartLines) {
+      const inCart = cartItems.find((item) => item.product.product_id === product.product_id)?.quantity ?? 0
+      const quantityToAdd = getAllowedQuantity(product, inCart + quantity) - inCart
+      if (quantityToAdd <= 0) continue
+      addToCart(product, quantityToAdd)
+      unitsAdded += quantityToAdd
+    }
 
-  const missingPartsRequestUrl = selectedProject
-    ? createWhatsAppUrl([
-        'Hello Spark Lab,',
-        '',
-        `I need help finding parts for this project: ${selectedProject.name}`,
-        '',
-        'Parts to confirm:',
-        ...unavailableProjectComponents.map((component, index) => `${index + 1}. ${component.name}`),
-        '',
-        'Please confirm suitable compatible components and availability.',
-        '',
-        'Thank you.',
-      ].join('\n'))
-    : ''
+    if (includeMissing) {
+      const names = unavailableParts.map(({ name, quantity }) => quantity > 1 ? `${quantity} × ${name}` : name)
+      setMissingComponents((current) => [...new Set([...current, ...names])])
+      setCartMessage(unitsAdded > 0
+        ? 'Selected parts and missing part requests added to your cart.'
+        : 'Missing part requests added to your cart.')
+    } else {
+      setCartMessage(unitsAdded > 0 ? 'Selected parts added to your cart.' : 'The available stock is already in your cart.')
+    }
+  }
 
   return (
     <div className="project-builder-page tech-grid">
@@ -221,7 +240,10 @@ function ProjectBuilder() {
               role="tab"
               aria-selected={builderMode === 'explore'}
               className={builderMode === 'explore' ? 'is-active' : ''}
-              onClick={() => setBuilderMode('explore')}
+              onClick={() => {
+                setCustomProjectIdea(null)
+                setBuilderMode('explore')
+              }}
             >
               <LayoutGrid aria-hidden="true" size={18} />
               Explore Projects
@@ -254,42 +276,67 @@ function ProjectBuilder() {
             <p>Start with one of these practical student and maker projects.</p>
           </div>
 
+          {!isLoading && !error && projects.length > 0 && (
+            <div className="project-category-options" role="group" aria-label="Project categories">
+              {['', ...projectCategories].map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  aria-pressed={projectCategory === category}
+                  onClick={() => setProjectCategory(category)}
+                >
+                  {category || 'All Projects'}
+                </button>
+              ))}
+              <button type="button" aria-pressed={showingStarred} onClick={() => setProjectCategory(STARRED_CATEGORY)}>
+                <Star aria-hidden="true" size={16} />
+                Starred
+              </button>
+              <p className="sr-only" role="status">{visibleProjects.length} project ideas shown</p>
+            </div>
+          )}
+
           {isLoading ? (
             <LoadingState message="Loading project components..." />
           ) : error ? (
             <ErrorState onRetry={reload} />
-          ) : projects.length > 0 ? (
+          ) : visibleProjects.length > 0 ? (
             <div className="project-builder-grid">
-              {projects.map((project) => (
+              {visibleProjects.map((project) => (
                 <ProjectCard
                   key={project.id}
                   project={project}
                   Icon={projectIcons[project.icon] ?? Lightbulb}
                   isSelected={isProjectModalOpen && project.id === selectedProject?.id}
-                  onSelect={() => handleProjectSelect(project.id)}
+                  isStarred={starredProjectIds.has(project.id)}
+                  onSelect={(event) => handleProjectSelect(project.id, event.currentTarget)}
+                  onToggleStar={() => toggleStarredProject(project.id)}
                 />
               ))}
             </div>
           ) : (
-            <EmptyState
-              title="No project selected."
-              message="New Spark Lab project ideas are being prepared."
-            />
+            <EmptyState {...emptyProjectState} />
           )}
 
-          <ProjectBuildModal
-            isOpen={isProjectModalOpen && !isLoading && !error}
-            project={selectedProject}
-            productsBySlug={activeProductsBySlug}
-            selectedProductSlugs={selectedProductSlugs}
-            onToggleProduct={handleToggleProduct}
-            availableProductCount={availableProjectProducts.length}
-            onAddAvailableParts={handleAddAvailableParts}
-            cartMessage={cartMessage}
-            missingPartsRequestUrl={missingPartsRequestUrl}
-            unavailableComponentCount={unavailableProjectComponents.length}
-            onClose={() => setIsProjectModalOpen(false)}
-          />
+          {isProjectModalOpen && selectedProject && !isLoading && !error && (
+            <ProjectBuildModal
+              key={selectedProject.id}
+              project={selectedProject}
+              requiredParts={requiredParts}
+              optionalParts={optionalParts}
+              cartLines={cartLines}
+              selectedProductSlugs={selectedProductSlugs}
+              onToggleProduct={handleToggleProduct}
+              onChangeQuantity={handleProjectQuantity}
+              onAddAvailableParts={() => addProjectParts(false)}
+              onAddWithMissingParts={() => addProjectParts(true)}
+              cartMessage={cartMessage}
+              unavailableComponentCount={unavailableParts.length}
+              restoreFocusTo={projectTrigger}
+              onCustomize={customizeProject}
+              onClose={() => setIsProjectModalOpen(false)}
+            />
+          )}
         </div>
         </section>
       ) : (
@@ -306,7 +353,7 @@ function ProjectBuilder() {
               </p>
             </header>
 
-            <AiProjectAdvisor />
+            <AiProjectAdvisor initialIdea={customProjectIdea} />
           </div>
         </section>
       )}

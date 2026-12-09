@@ -1,77 +1,67 @@
-import { CircleCheck, CircleHelp } from 'lucide-react'
+import { CircleHelp, PackageX } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { formatPriceLkr } from '../../utils/formatPrice'
 import { getPrimaryProductImage, getProductImageAlt, PRODUCT_PLACEHOLDER } from '../../utils/productImages'
 import './ProjectComponentList.css'
 
-function ProjectComponentList({
-  title,
-  components,
-  productsBySlug,
-  selectedProductSlugs = new Set(),
-  onToggleProduct,
-}) {
+function ProjectComponentList({ title, components, selectedProductSlugs, quantities, onToggleProduct, onChangeQuantity }) {
   if (components.length === 0) return null
 
   return (
-    <div className="project-component-section">
+    <section className="project-component-section">
       <h3>{title}</h3>
       <ul>
-        {components.map((component) => {
-          const product = component.productSlug
-            ? productsBySlug.get(component.productSlug)
-            : null
-          const canSelect = Boolean(product?.in_stock)
-          const isSelected = Boolean(product && selectedProductSlugs.has(product.slug))
-          const imageSrc = product ? getPrimaryProductImage(product) : null
+        {components.map(({ name, product, quantity, inStock, onRequest, unitPrice }) => {
+          const isSelected = inStock && selectedProductSlugs.has(product.slug)
+          const status = inStock ? 'Available in Shop'
+            : product ? 'Out of Stock'
+              : onRequest ? 'Available on Request' : 'Not Currently Listed'
+          const productPath = product ? `/product/${product.slug}` : null
 
           return (
-            <li key={component.name} className={isSelected ? 'is-selected' : ''}>
-              {canSelect ? (
+            <li key={name} className={isSelected ? 'is-selected' : ''}>
+              {inStock ? (
                 <label className="project-component-select">
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => onToggleProduct?.(product.slug)}
-                  />
-                  <span className="sr-only">Select {component.name} for cart</span>
+                  <input type="checkbox" checked={isSelected} onChange={() => onToggleProduct(product.slug)} />
+                  <span className="sr-only">Select {name} for cart</span>
                 </label>
               ) : product ? (
-                <CircleCheck aria-hidden="true" size={18} />
+                <PackageX aria-hidden="true" size={18} />
               ) : (
                 <CircleHelp aria-hidden="true" size={18} />
               )}
               {product && (
-                <Link className="project-component-image" to={`/product/${product.slug}`} aria-label={`View ${component.name}`}>
-                  <img
-                    src={imageSrc}
-                    alt={getProductImageAlt(product, component.name)}
+                <Link className="project-component-image" to={productPath} aria-label={`View ${name}`}>
+                  <img loading="lazy" width="48" height="48"
+                    src={getPrimaryProductImage(product)}
+                    alt={getProductImageAlt(product, name)}
                     onError={(event) => {
-                      if (event.currentTarget.src !== PRODUCT_PLACEHOLDER) {
+                      if (event.currentTarget.getAttribute('src') !== PRODUCT_PLACEHOLDER) {
                         event.currentTarget.src = PRODUCT_PLACEHOLDER
                       }
                     }}
                   />
                 </Link>
               )}
-              <span>
-                {product ? (
-                  <Link to={`/product/${product.slug}`}>{component.name}</Link>
-                ) : (
-                  <strong>{component.name}</strong>
+              <div className="project-component-details">
+                {product ? <Link to={productPath}>{name}</Link> : <strong>{name}</strong>}
+                <small className={inStock ? 'project-component-in-stock' : undefined}>{status}</small>
+                <small>Build quantity {quantity} · {formatPriceLkr(inStock ? unitPrice : null, 'Price on request')}{inStock && unitPrice !== null ? ' / unit' : ''}</small>
+                {!inStock && unitPrice !== null && <small>Catalog price {formatPriceLkr(unitPrice)} / unit</small>}
+                {isSelected && (
+                  <label className="project-component-quantity">
+                    Cart quantity <span className="sr-only">for {name}</span>
+                    <input type="number" min="1" max={Math.floor(product.stock_qty)} step="1"
+                      value={quantities.get(product.product_id) ?? quantity}
+                      onChange={(event) => onChangeQuantity(product, event.target.value)} />
+                  </label>
                 )}
-                <small>
-                  {product
-                    ? product.in_stock
-                      ? 'Available in Shop — select to add to cart'
-                      : 'Check availability'
-                    : 'Not currently listed'}
-                </small>
-              </span>
+              </div>
             </li>
           )
         })}
       </ul>
-    </div>
+    </section>
   )
 }
 

@@ -9,6 +9,7 @@
   border-radius: var(--radius-lg);
   background: var(--color-white);
   box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
   transition:
     border-color var(--transition-fast),
     box-shadow var(--transition-fast),
@@ -20,10 +21,19 @@
   box-shadow: var(--shadow-md);
 }
 
+.project-card-heading {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .35rem;
+}
+
 .project-card-icon {
   display: inline-grid;
   width: 3.25rem;
   height: 3.25rem;
+  flex: 0 0 auto;
   place-items: center;
   border-radius: var(--radius-md);
   background: rgb(18 58 99 / 7%);
@@ -31,9 +41,6 @@
 }
 
 .project-difficulty {
-  position: absolute;
-  top: var(--space-lg);
-  right: var(--space-lg);
   padding: 0.25rem 0.5rem;
   border-radius: 999px;
   background: rgb(242 180 58 / 14%);
@@ -53,19 +60,22 @@
   font-size: 0.8125rem;
 }
 
-.project-component-count {
-  margin-top: var(--space-lg);
-  color: var(--color-text-muted);
-  font-size: 0.7rem;
-  font-weight: 600;
+.project-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem var(--space-sm);
+  width: 100%;
+  margin-top: auto;
+  padding-top: var(--space-md);
 }
 
-.project-card button {
+.project-card-action {
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
-  margin-top: auto;
-  padding: var(--space-lg) 0 0;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-secondary);
@@ -73,21 +83,87 @@
   font-weight: 700;
 }
 
+.project-card-action svg { flex-shrink: 0; }
+
+.project-card-tools {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: .25rem;
+  margin-left: auto;
+}
+
+.project-card-tools button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.project-card-tools button:hover,
+.project-card-tools button[aria-pressed="true"] {
+  border-color: var(--color-gold);
+  background: rgb(242 180 58 / 14%);
+}
+
+.project-card-tools button[aria-pressed="true"] svg {
+  fill: var(--color-gold);
+}
+
+.project-card-tools button:focus-visible,
+.project-card-share-link:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.project-card-share-status {
+  align-self: flex-end;
+  color: var(--color-text-muted);
+  font-size: .75rem;
+}
+
+.project-card-share-link {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: .5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.project-card-action::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  content: '';
+}
+
+.project-card-action:focus-visible::after {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
 @media (max-width: 42rem) {
   .project-builder-grid .project-card {
     padding: clamp(.625rem, 3vw, 1rem);
-    overflow-wrap: anywhere;
   }
 
   .project-builder-grid .project-card-icon { width: 2.5rem; height: 2.5rem; }
-  .project-builder-grid .project-difficulty {
-    position: static;
-    margin-top: var(--space-xs);
-  }
   .project-builder-grid .project-card h2 { margin-top: var(--space-sm); font-size: .95rem; }
-  .project-builder-grid .project-component-count { margin-top: var(--space-sm); }
-  .project-builder-grid .project-card button { min-height: 2.75rem; padding-top: var(--space-xs); text-align: left; }
-  .project-builder-grid .project-card button svg { flex-shrink: 0; }
+}
+
+@media (max-width: 34rem) {
+  .project-card-footer { display: grid; justify-items: start; justify-content: start; }
+  .project-card-tools { margin-left: 0; }
 }
 
 @media (hover: hover) {
@@ -96,7 +172,7 @@
     transform: translateY(-2px);
   }
 
-  .project-card button:hover {
+  .project-card-action:hover {
     color: var(--color-primary);
   }
 }

@@ -1,13 +1,281 @@
-.project-build-modal-backdrop { position: fixed; z-index: 300; inset: 0; display: grid; place-items: center; padding: var(--space-md); background: rgb(10 39 71 / 44%); }
-.project-build-modal { width: min(56rem, 100%); max-height: min(48rem, calc(100vh - 2rem)); overflow: auto; border: 1px solid rgb(255 255 255 / 36%); border-radius: var(--radius-lg); background: var(--color-white); box-shadow: 0 1.5rem 4rem rgb(10 39 71 / 28%); }
-.project-build-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-lg); padding: clamp(var(--space-lg), 4vw, var(--space-2xl)); border-bottom: 1px solid var(--color-border); background: radial-gradient(circle at 90% 0%, rgb(242 180 58 / 13%), transparent 35%), var(--color-white); }
-.project-build-modal-header > div > span { color: var(--color-secondary); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-.project-build-modal-header h2 { margin-top: var(--space-xs); font-size: clamp(1.5rem, 4vw, 2.2rem); }
-.project-build-modal-header p { max-width: 42rem; margin-top: var(--space-sm); color: var(--color-text-muted); }
-.project-build-modal-close { display: grid; width: 2.5rem; height: 2.5rem; flex: 0 0 auto; place-items: center; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-white); color: var(--color-primary); cursor: pointer; }
-.project-build-modal-close:hover { border-color: rgb(242 180 58 / 60%); background: rgb(242 180 58 / 8%); }
-.project-build-modal-content { padding: clamp(var(--space-lg), 4vw, var(--space-2xl)); }
-.project-build-modal .project-build-component-groups { padding-top: var(--space-xl); }
-.project-build-modal .project-build-cart-action { justify-items: start; }
-.project-build-modal .project-build-cart-action p { text-align: left; }
-@media (max-width: 38rem) { .project-build-modal-backdrop { padding: .5rem; } .project-build-modal { max-height: calc(100vh - 1rem); } .project-build-modal-header, .project-build-modal-content { padding: var(--space-md); } }
+body:has(.project-build-modal[open]) { overflow: hidden; }
+
+.project-build-modal {
+  --project-modal-padding: clamp(1rem, 3vw, 2rem);
+  position: fixed;
+  inset: 0;
+  width: min(64rem, calc(100% - 2rem));
+  max-width: none;
+  height: min(52rem, calc(100dvh - 2rem));
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-white);
+  color: var(--color-text);
+  box-shadow: 0 1.5rem 4rem rgb(10 39 71 / 25%);
+}
+
+.project-build-modal[open] { display: flex; flex-direction: column; }
+.project-build-modal::backdrop { background: rgb(10 39 71 / 50%); }
+
+.project-build-modal-header {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--project-modal-padding);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.project-build-modal-header > div { min-width: 0; }
+
+.project-modal-tags { display: flex; flex-wrap: wrap; gap: .35rem; }
+.project-modal-tags span {
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.project-modal-tags span:first-child { background: rgb(242 180 58 / 24%); }
+.project-build-modal-header h2 { margin-top: .35rem; font-size: clamp(1.3rem, 4vw, 2rem); overflow-wrap: anywhere; }
+.project-build-modal-header p { max-width: 42rem; margin-top: .35rem; color: var(--color-text-muted); }
+
+.project-build-modal-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.project-build-modal-close:hover { border-color: var(--color-gold); }
+
+.project-build-modal-content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 4rem;
+}
+
+.project-modal-quick-info { padding: var(--space-md) var(--project-modal-padding) var(--space-sm); }
+.project-modal-stats,
+.project-modal-architecture {
+  display: grid;
+  gap: var(--space-sm);
+}
+.project-modal-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.project-modal-stats > div,
+.project-modal-architecture > div {
+  min-width: 0;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.project-modal-stats dt { display: flex; align-items: center; gap: .375rem; }
+.project-modal-stats svg { flex-shrink: 0; color: var(--color-secondary); }
+.project-modal-stats dt,
+.project-modal-architecture dt { color: var(--color-text-muted); font-size: .78rem; font-weight: 600; }
+.project-modal-stats dd { margin-top: .2rem; color: var(--color-primary); font-size: clamp(.9rem, 2vw, 1.1rem); font-weight: 700; }
+.project-modal-estimate-note { margin-top: var(--space-xs); color: var(--color-text-muted); font-size: .78rem; }
+
+.project-modal-tabs {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  gap: .35rem;
+  padding-inline: var(--project-modal-padding);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+.project-modal-tabs button {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  padding: .4rem clamp(.55rem, 2vw, 1.1rem);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.project-modal-tabs button:hover,
+.project-modal-tabs button[aria-selected="true"] { background: var(--color-surface); color: var(--color-primary); }
+.project-modal-tabs button[aria-selected="true"] { border-bottom-color: var(--color-gold); }
+.project-build-modal :focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 2px; }
+.project-modal-tabs button:focus-visible,
+.project-build-modal [role="tabpanel"]:focus-visible { outline-offset: -3px; }
+
+.project-build-modal [role="tabpanel"] { padding: var(--space-lg) var(--project-modal-padding); }
+.project-modal-stack { display: grid; gap: var(--space-lg); }
+.project-build-modal h3 { color: var(--color-primary); font-size: 1.05rem; }
+.project-build-modal h4 { color: var(--color-primary); font-size: .93rem; }
+.project-modal-stack p,
+.project-modal-upgrades p,
+.project-modal-pair ul,
+.project-modal-tips {
+  margin-top: .35rem;
+  color: var(--color-text-muted);
+  font-size: .9rem;
+}
+.project-modal-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+.project-modal-pair ul, .project-modal-tips { padding-left: 1.25rem; }
+
+.project-modal-stack h4 { margin-top: var(--space-sm); }
+.project-modal-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem;
+  margin-top: .5rem;
+  list-style: none;
+}
+.project-modal-flow li { display: flex; align-items: center; gap: .5rem; }
+.project-modal-flow li > span {
+  display: flex;
+  min-width: 0;
+  min-height: 100%;
+  flex: 1;
+  align-items: center;
+  gap: .4rem;
+  padding: .45rem .65rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: .8rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.project-modal-flow svg { flex-shrink: 0; color: var(--color-secondary); }
+
+.project-modal-architecture { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: .5rem; }
+.project-modal-architecture dd { margin-top: .25rem; color: var(--color-primary); font-size: .85rem; }
+
+.project-modal-steps { display: grid; gap: var(--space-md); margin-top: .5rem; list-style: none; counter-reset: project-step; }
+.project-modal-steps li { position: relative; min-height: 2rem; padding-left: 2.75rem; counter-increment: project-step; }
+.project-modal-steps li::before {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(242 180 58 / 22%);
+  color: var(--color-primary);
+  content: counter(project-step);
+  font-weight: 700;
+}
+.project-modal-steps h4 { margin-top: 0; }
+.project-modal-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgb(242 180 58 / 12%);
+}
+.project-modal-safety svg { flex-shrink: 0; color: var(--color-secondary); }
+
+.project-modal-upgrades { margin-top: var(--space-sm); }
+.project-modal-upgrades article,
+.project-modal-price-summary {
+  padding: var(--space-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.project-modal-upgrades svg { color: var(--color-secondary); }
+.project-modal-upgrades small { display: block; margin-top: .65rem; color: var(--color-primary); }
+
+.project-modal-availability { padding: var(--space-sm) var(--space-md); border-radius: var(--radius-md); background: var(--color-surface); }
+.project-modal-availability label { color: var(--color-primary); font-size: .9rem; }
+.project-modal-availability progress { display: block; width: min(100%, 24rem); height: .6rem; margin-top: .35rem; accent-color: var(--color-secondary); }
+.project-modal-price-summary dl { display: grid; gap: .35rem; margin-block: var(--space-sm); color: var(--color-primary); font-size: .9rem; }
+.project-modal-price-summary dl > div { display: flex; justify-content: space-between; gap: .6rem; }
+.project-modal-price-summary dd { font-weight: 700; text-align: right; }
+.project-build-cart-buttons { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); }
+.project-build-cart-buttons svg { flex-shrink: 0; }
+.project-modal-cart-message:not(:empty) { margin-top: .55rem; color: var(--color-secondary); font-size: .85rem; font-weight: 700; }
+
+.project-modal-customize {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin: 0 var(--project-modal-padding) var(--project-modal-padding);
+  padding: var(--space-md);
+  border-left: 3px solid var(--color-gold);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+.project-modal-customize h3 { color: inherit; }
+.project-modal-customize p { margin-top: .3rem; color: rgb(255 255 255 / 86%); font-size: .85rem; }
+.project-modal-customize button { gap: .45rem; }
+.project-modal-customize button:focus-visible { outline-color: var(--color-white); }
+.project-modal-customize svg { flex-shrink: 0; }
+
+@media (max-width: 48rem) {
+  .project-modal-architecture { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 38rem) {
+  .project-build-modal {
+    --project-modal-padding: .875rem;
+    width: calc(100% - 1rem);
+    height: calc(100dvh - 1rem);
+  }
+  .project-build-modal-header { padding-block: .75rem; }
+  .project-build-modal-header p { font-size: .85rem; }
+  .project-modal-stats { gap: .35rem; }
+  .project-modal-stats > div { padding: .45rem .35rem; }
+  .project-modal-stats dt { display: grid; gap: .2rem; line-height: 1.25; }
+  .project-modal-stats dd { overflow-wrap: anywhere; }
+  .project-modal-tabs { gap: .2rem; padding-inline: .4rem; }
+  .project-modal-tabs button { flex: 1 0 auto; padding-inline: .35rem; font-size: .8rem; }
+  .project-modal-pair { grid-template-columns: 1fr; }
+  .project-modal-flow { grid-template-columns: 1fr; justify-items: start; }
+  .project-modal-flow li { align-items: flex-start; flex-direction: column; }
+  .project-modal-flow li > span { min-height: auto; }
+  .project-modal-flow li > svg { margin-left: 1rem; transform: rotate(90deg); }
+  .project-build-cart-buttons { display: grid; }
+  .project-build-cart-buttons .btn, .project-modal-customize .btn { min-height: 2.75rem; width: 100%; padding-inline: .5rem; }
+}
+
+@media (max-width: 22rem) {
+  .project-modal-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-modal-stats > div:last-child { grid-column: 1 / -1; }
+  .project-modal-stats > div:last-child dt { display: flex; }
+}
+
+@media (max-height: 32rem) {
+  .project-build-modal-header { padding-block: .5rem; }
+  .project-build-modal-header h2 { font-size: 1.25rem; }
+  .project-build-modal-header p { font-size: .8rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-modal-tabs button { transition: background-color 150ms ease, border-color 150ms ease; }
+}

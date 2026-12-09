@@ -4,9 +4,9 @@
 
 .project-component-section ul {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-sm);
-  margin-top: var(--space-md);
+  margin-top: var(--space-sm);
   list-style: none;
 }
 
@@ -14,8 +14,8 @@
   display: flex;
   min-width: 0;
   align-items: flex-start;
-  gap: var(--space-sm);
-  padding: var(--space-md);
+  gap: .5rem;
+  padding: .75rem;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -28,8 +28,11 @@
 
 .project-component-select {
   display: grid;
+  width: 1.75rem;
+  min-height: 2rem;
   flex: 0 0 auto;
-  margin-top: 0.15rem;
+  place-items: start center;
+  cursor: pointer;
 }
 
 .project-component-select input {
@@ -44,15 +47,17 @@
   color: var(--color-secondary);
 }
 
-.project-component-section li > span {
+.project-component-details {
   display: grid;
   min-width: 0;
+  gap: .15rem;
+  overflow-wrap: anywhere;
 }
 
 .project-component-image {
   display: grid;
-  width: 3rem;
-  height: 3rem;
+  width: 2.5rem;
+  height: 2.5rem;
   flex: 0 0 auto;
   place-items: center;
   overflow: hidden;
@@ -81,11 +86,49 @@
 
 .project-component-section small {
   color: var(--color-text-muted);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
+}
+
+.project-component-section .project-component-in-stock { color: var(--color-secondary); font-weight: 700; }
+
+.project-component-quantity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem;
+  margin-top: .25rem;
+  color: var(--color-primary);
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.project-component-quantity input {
+  width: 4.25rem;
+  min-height: 2.25rem;
+  padding: .2rem .4rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: inherit;
+  font: inherit;
+}
+
+@media (max-width: 52rem) {
+  .project-component-section ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 38rem) {
   .project-component-section ul {
     grid-template-columns: 1fr;
   }
+
+  .project-component-select {
+    width: 2.75rem;
+    min-height: 2.75rem;
+    place-items: center;
+  }
+
+  .project-component-quantity input { min-height: 2.75rem; font-size: 1rem; }
 }

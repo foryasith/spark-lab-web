@@ -104,6 +104,51 @@
   text-align: right;
 }
 
+.project-category-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem clamp(.5rem, 1vw, .75rem);
+  margin-bottom: var(--space-lg);
+}
+
+.project-category-options button {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  min-height: 2.75rem;
+  padding: .5rem clamp(.75rem, 1.5vw, 1.125rem);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.project-category-options button:hover {
+  border-color: var(--color-secondary);
+  background: var(--color-surface);
+}
+
+.project-category-options button[aria-pressed="true"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.project-category-options button[aria-pressed="true"] svg {
+  color: var(--color-gold);
+  fill: currentColor;
+}
+
+.project-category-options button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .project-builder-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -162,14 +207,6 @@
   display: grid;
   gap: var(--space-xl);
   padding-block: var(--space-xl);
-}
-
-.project-missing-parts-button {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-xl);
-  font-size: 0.75rem;
 }
 
 .project-function-summary {
@@ -235,7 +272,13 @@
   font-size: 0.7rem;
 }
 
-@media (max-width: 64rem) {
+@media (max-width: 74rem) {
+  .project-builder-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 60rem) {
   .project-builder-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -295,7 +338,22 @@
 
   .project-builder-modes {
     display: grid;
-    grid-template-columns: 1fr;
     width: 100%;
+  }
+
+  .project-builder-modes button { padding-inline: .45rem; }
+  .project-builder-modes svg { flex-shrink: 0; }
+
+  .project-category-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .4rem;
+  }
+
+  .project-category-options button {
+    justify-content: center;
+    padding-inline: .25rem;
+    font-size: .8125rem;
+    text-align: center;
   }
 }
