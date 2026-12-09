@@ -115,38 +115,17 @@
    --------------------------------------------------------- */
 
 .nav-link--special:not(.nav-link--product) {
-  padding: 0.5rem 0.625rem;
+  padding: 0.5rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  background: rgb(10 39 71 / 4.5%);
+  background: #ebedf0;
+  color: var(--color-primary);
 }
 
 .nav-link--special:not(.nav-link--product):hover,
 .nav-link--special:not(.nav-link--product).is-active,
 .nav-link--special:not(.nav-link--product)[aria-current='page'] {
-  border-color: rgb(10 39 71 / 8%);
-  background: rgb(10 39 71 / 8%);
-  color: var(--color-primary);
-}
-
-/* ---------------------------------------------------------
-   SPECIAL BADGES
-   --------------------------------------------------------- */
-
-.nav-special-badge {
-  display: inline-flex;
-  min-width: 1.4375rem;
-  height: 1rem;
-  align-items: center;
-  justify-content: center;
-  padding-inline: 0.3125rem;
-  border-radius: 999px;
-  background: rgb(18 58 99 / 10%);
-  color: var(--color-secondary, #123a63);
-  font-size: 0.5rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: 0.06em;
+  background: #e2e7ed;
 }
 
 /* =========================================================
@@ -345,9 +324,6 @@
     padding-inline: 0.4375rem;
   }
 
-  .nav-special-badge {
-    font-size: 0.46rem;
-  }
 }
 
 /* =========================================================

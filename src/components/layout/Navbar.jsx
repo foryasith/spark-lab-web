@@ -29,7 +29,6 @@ const navigationItems = [
     label: 'Project Builder',
     href: '/project-builder',
     special: true,
-    badge: 'AI',
   },
   {
     label: 'About',
@@ -79,7 +78,6 @@ function Navbar({ seasonalCartIcon, showChristmasDecoration }) {
     label,
     href,
     special,
-    badge,
   }) => (
     <NavLink
       key={href}
@@ -98,13 +96,6 @@ function Navbar({ seasonalCartIcon, showChristmasDecoration }) {
     >
       <span>{label}</span>
 
-      {badge && (
-        <span
-          className="nav-special-badge"
-        >
-          {badge}
-        </span>
-      )}
     </NavLink>
   )
 
