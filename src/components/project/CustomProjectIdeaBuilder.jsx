@@ -1,5 +1,5 @@
 import { BrainCircuit, ClipboardList, Gauge, Lightbulb, PencilLine, Sparkles, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   initialProjectIdea,
   normalizeProjectIdea,
@@ -29,14 +29,20 @@ const budgetOptions = [
 ]
 
 function CustomProjectIdeaBuilder({
+  initialIdea,
   onAnalyze,
   isAnalyzing = false,
   hasAnalysis = false,
   onEditProject,
   children,
 }) {
-  const [formData, setFormData] = useState(loadProjectDraft)
+  const [formData, setFormData] = useState(() => initialIdea ?? loadProjectDraft())
   const [errors, setErrors] = useState({})
+  const projectNameInput = useRef(null)
+
+  useEffect(() => {
+    if (initialIdea) projectNameInput.current?.focus()
+  }, [initialIdea])
 
   const handleFieldChange = (event) => {
     const { name, value } = event.target
@@ -95,6 +101,7 @@ function CustomProjectIdeaBuilder({
           <div className="custom-project-field custom-project-field-wide">
             <label htmlFor="custom-project-name">Project Name <small>Optional</small></label>
             <input
+              ref={projectNameInput}
               id="custom-project-name"
               name="projectName"
               type="text"

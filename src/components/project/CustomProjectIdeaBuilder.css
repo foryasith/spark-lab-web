@@ -129,6 +129,7 @@
 .custom-project-field input,
 .custom-project-field textarea,
 .custom-project-field select {
+  min-width: 0;
   width: 100%;
   min-height: 2.875rem;
   padding: 0.7rem 0.8rem;
@@ -274,6 +275,12 @@
   .custom-project-form {
     padding: var(--space-md);
   }
+
+  .custom-project-field input,
+  .custom-project-field textarea,
+  .custom-project-field select { font-size: 1rem; }
+
+  .custom-preview-empty { min-height: 12rem; padding: var(--space-lg); }
 
   .custom-project-step {
     align-items: flex-start;
