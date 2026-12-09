@@ -3,6 +3,24 @@ import { initialProjectIdea, normalizeProjectIdea } from './projectIdea.js'
 export const PROJECT_DRAFT_STORAGE_KEY = 'spark-lab-project-draft'
 export const PROJECT_HISTORY_STORAGE_KEY = 'spark-lab-project-history'
 export const PROJECT_HISTORY_LIMIT = 5
+const STARRED_PROJECTS_STORAGE_KEY = 'spark-lab-starred-projects'
+
+export function loadStarredProjectIds() {
+  try {
+    const ids = JSON.parse(globalThis.localStorage?.getItem(STARRED_PROJECTS_STORAGE_KEY) ?? '[]')
+    return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+export function saveStarredProjectIds(ids) {
+  try {
+    globalThis.localStorage?.setItem(STARRED_PROJECTS_STORAGE_KEY, JSON.stringify([...ids]))
+  } catch {
+    // Stars remain available in memory when browser storage is unavailable.
+  }
+}
 
 function getStorage(storage) {
   return storage ?? globalThis.localStorage
