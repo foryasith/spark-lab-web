@@ -2,6 +2,7 @@ export const advisorResponseSchema = {
   type: 'object',
   properties: {
     project_summary: { type: 'string' },
+    follow_up_answer: { type: 'string' },
     recommended_approach: { type: 'string' },
     difficulty: { type: 'string' },
     recommended_platform: { type: 'string' },
@@ -121,6 +122,7 @@ export function validateAdvisorOutput(value) {
 
   const normalized = {
     project_summary: cleanString(value.project_summary),
+    follow_up_answer: cleanString(value.follow_up_answer),
     recommended_approach: cleanString(value.recommended_approach),
     difficulty: cleanString(value.difficulty) || 'Needs Confirmation',
     recommended_platform: cleanString(value.recommended_platform) || 'Needs Confirmation',
