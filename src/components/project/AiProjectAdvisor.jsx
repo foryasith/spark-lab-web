@@ -110,9 +110,9 @@ function AiProjectAdvisor({ initialIdea }) {
     setClarificationAnswers((currentAnswers) => ({ ...currentAnswers, [question]: answer }))
   }
 
-  const handleRefinePlan = () => {
+  const handleRefinePlan = (followUpQuestion) => {
     if (!analysis || isAnalyzing) return
-    handleAnalyze({ ...analysis.projectData, clarificationAnswers })
+    handleAnalyze({ ...analysis.projectData, clarificationAnswers, followUpQuestion })
   }
 
   const handleEditProject = () => {

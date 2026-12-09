@@ -93,6 +93,13 @@ function AiProjectResult({
 
       <div className="ai-result-workspace">
         <main className="ai-workspace-main">
+          {result.follow_up_answer && (
+            <section className="ai-workspace-card ai-follow-up-answer">
+              <h4><CircleHelp aria-hidden="true" size={18} /> Answer to Your Question</h4>
+              <p>{result.follow_up_answer}</p>
+            </section>
+          )}
+
           <section className="ai-workspace-card">
             <h4><Route aria-hidden="true" size={18} /> Recommended Approach</h4>
             <p>{result.recommended_approach}</p>
@@ -148,22 +155,30 @@ function AiProjectResult({
             <small>Calculated only from currently matched, in-stock Spark Lab catalog items.</small>
           </section>
 
-          {result.clarifying_questions.length > 0 && (
-            <section className="ai-sidebar-card ai-refine-card">
-              <span className="ai-sidebar-label">Refine with AI</span>
-              <div className="ai-clarification-fields">
-                {result.clarifying_questions.slice(0, 4).map((question) => (
-                  <label key={question}>
-                    <span>{question}</span>
-                    <input type="text" value={clarificationAnswers?.[question] || ''} onChange={(event) => onClarificationAnswerChange(question, event.target.value)} placeholder="Your answer" />
-                  </label>
-                ))}
-              </div>
-              <button className="btn btn-secondary" type="button" onClick={onRefinePlan} disabled={isRefining}>
-                {isRefining ? 'Refining Your Plan...' : 'Refine Plan'}
-              </button>
-            </section>
-          )}
+          <form className="ai-sidebar-card ai-refine-card" aria-labelledby="ai-refine-title" onSubmit={(event) => {
+            event.preventDefault()
+            const question = new FormData(event.currentTarget).get('followUpQuestion').trim()
+            if (question || result.clarifying_questions.length > 0) onRefinePlan(question)
+          }}>
+            <span className="ai-sidebar-label" id="ai-refine-title">Refine with AI</span>
+            <div className="ai-clarification-fields">
+              {result.clarifying_questions.slice(0, 4).map((question) => (
+                <label key={question}>
+                  <span>{question}</span>
+                  <input type="text" value={clarificationAnswers?.[question] || ''} onChange={(event) => onClarificationAnswerChange(question, event.target.value)} placeholder="Your answer" />
+                </label>
+              ))}
+              <label>
+                <span>Ask your own question</span>
+                <textarea name="followUpQuestion" rows={3} maxLength={800}
+                  required={result.clarifying_questions.length === 0}
+                  placeholder="What would you like to know about this build?" />
+              </label>
+            </div>
+            <button className="btn btn-secondary" type="submit" disabled={isRefining}>
+              {isRefining ? 'Refining Your Plan...' : 'Refine Plan'}
+            </button>
+          </form>
 
           <section className="ai-request-actions" aria-labelledby="ai-request-actions-title">
             <h4 id="ai-request-actions-title">Next Actions</h4>
