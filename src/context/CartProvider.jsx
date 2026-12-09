@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import useCatalog from '../hooks/useCatalog'
 import analytics from '../utils/analytics'
-import { loadCartItems, saveCartItems } from '../utils/cartStorage'
+import { getAllowedQuantity, loadCartItems, saveCartItems } from '../utils/cartStorage'
+import { getCatalogUnitPrice } from '../utils/formatPrice'
 import CartContext from './cartContext'
-
-function getAllowedQuantity(product, quantity) {
-  const requestedQuantity = Math.max(1, Math.floor(Number(quantity) || 1))
-  const availableStock = Number(product.stock_qty)
-
-  if (!Number.isFinite(availableStock)) return requestedQuantity
-  if (availableStock <= 0) return 0
-
-  return Math.min(requestedQuantity, Math.floor(availableStock))
-}
 
 function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(loadCartItems)
@@ -114,19 +105,25 @@ function CartProvider({ children }) {
     [resolvedCartItems],
   )
 
-  const cartSubtotal = useMemo(
-    () =>
-      resolvedCartItems.reduce((total, item) => {
-        const price = Number(item.product.price_lkr)
-        return total + (Number.isFinite(price) ? price * item.quantity : 0)
-      }, 0),
-    [resolvedCartItems],
-  )
+  const { cartSubtotal, hasUnpricedItems } = useMemo(() => {
+    const pricedItems = resolvedCartItems.flatMap(({ product, quantity }) => {
+      const price = getCatalogUnitPrice(product)
+      return price === null ? [] : [price * quantity]
+    })
+    const hasUnpricedItems = pricedItems.length < resolvedCartItems.length
+    return {
+      cartSubtotal: hasUnpricedItems && !pricedItems.length
+        ? null
+        : pricedItems.reduce((total, price) => total + price, 0),
+      hasUnpricedItems,
+    }
+  }, [resolvedCartItems])
 
   const cartValue = {
     cartItems: resolvedCartItems,
     cartCount,
     cartSubtotal,
+    hasUnpricedItems,
     missingComponents,
     setMissingComponents,
     addToCart,
