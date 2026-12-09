@@ -28,8 +28,8 @@ import AiProjectResult from './AiProjectResult'
 import CustomProjectIdeaBuilder from './CustomProjectIdeaBuilder'
 import RecentProjectRequests from './RecentProjectRequests'
 
-function AiProjectAdvisor() {
-  const [savedSession] = useState(loadProjectAdvisorSession)
+function AiProjectAdvisor({ initialIdea }) {
+  const [savedSession] = useState(() => initialIdea ? null : loadProjectAdvisorSession())
   const [analysis, setAnalysis] = useState(() => (
     savedSession
       ? { projectData: savedSession.projectData, result: savedSession.result }
@@ -60,7 +60,7 @@ function AiProjectAdvisor() {
 
   useEffect(() => {
     if (!analysis) {
-      clearProjectAdvisorSession()
+      if (!initialIdea) clearProjectAdvisorSession()
       return
     }
 
@@ -70,7 +70,7 @@ function AiProjectAdvisor() {
       selectedComponentIds,
       clarificationAnswers,
     })
-  }, [analysis, clarificationAnswers, selectedComponentIds])
+  }, [analysis, clarificationAnswers, initialIdea, selectedComponentIds])
 
   const handleAnalyze = async (projectData) => {
     if (isAnalyzing) return
@@ -116,6 +116,7 @@ function AiProjectAdvisor() {
   }
 
   const handleEditProject = () => {
+    clearProjectAdvisorSession()
     setAnalysis(null)
     setError('')
     setCartMessage('')
@@ -206,6 +207,7 @@ function AiProjectAdvisor() {
   return (
     <div className="ai-project-advisor">
       <CustomProjectIdeaBuilder
+        initialIdea={initialIdea}
         onAnalyze={handleAnalyze}
         isAnalyzing={isAnalyzing}
         hasAnalysis={Boolean(analysis)}
