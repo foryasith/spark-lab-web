@@ -1,11 +1,15 @@
 // Beginner-friendly embedded-system project ideas for Spark Lab's Project Builder.
 // Product availability is resolved against the active catalog and is not guaranteed stock.
 
-const component = (name, productSlug) =>
-  productSlug ? { name, productSlug } : { name }
+import { projectGuides } from './projectGuides.js'
+
+const component = (name, productSlug, { quantity = 1, onRequest = false } = {}) => ({
+  name, productSlug, quantity, onRequest,
+})
 
 const beginnerProject = ({
   id,
+  categories,
   name,
   description,
   icon,
@@ -17,19 +21,24 @@ const beginnerProject = ({
   learningOutcomes,
 }) => ({
   id,
+  categories,
   name,
   description,
   difficulty: 'Beginner',
   icon,
   requiredComponents,
   optionalComponents,
-  projectFunctions: { input, output, memory },
+  projectFunctions: { input, controller: requiredComponents[0]?.name, output, memory },
   learningOutcomes,
+  guide: projectGuides[id],
 })
+
+export const projectCategories = ['Robotics', 'IoT', 'Smart Home', 'Agriculture', 'Healthcare', 'Education', 'Automation']
 
 export const projects = [
   beginnerProject({
     id: 'obstacle-avoiding-robot',
+    categories: ['Robotics', 'Education'],
     name: 'Obstacle Avoiding Robot',
     description: 'Build a mobile robot that detects obstacles and changes direction automatically.',
     icon: 'robot',
@@ -49,6 +58,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'smart-plant-watering',
+    categories: ['Agriculture', 'Automation'],
     name: 'Smart Plant Watering System',
     description: 'Monitor soil conditions and water a small plant automatically when it is dry.',
     icon: 'plant',
@@ -67,6 +77,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'iot-weather-station',
+    categories: ['IoT', 'Education'],
     name: 'IoT Weather Station',
     description: 'Read temperature and humidity, then show simple environmental readings.',
     icon: 'weather',
@@ -85,6 +96,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'rfid-attendance-system',
+    categories: ['Education', 'Automation'],
     name: 'RFID Attendance System',
     description: 'Prototype a card-based attendance checker for a classroom or small event.',
     icon: 'rfid',
@@ -104,6 +116,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'water-tank-level-alarm',
+    categories: ['Smart Home', 'Automation'],
     name: 'Water Tank Level and Overflow Alarm',
     description: 'Monitor tank levels and warn users before the tank overflows.',
     icon: 'water',
@@ -122,6 +135,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'automatic-water-pump-controller',
+    categories: ['Agriculture', 'Smart Home', 'Automation'],
     name: 'Automatic Water Pump Controller',
     description: 'Switch a small pump on and off based on a water tank level.',
     icon: 'pump',
@@ -140,6 +154,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'smart-home-motion-light',
+    categories: ['Smart Home', 'Automation'],
     name: 'Smart Home Motion Light',
     description: 'Turn a room light on when motion is detected and off after a delay.',
     icon: 'home',
@@ -157,6 +172,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'automatic-door-prototype',
+    categories: ['Robotics', 'Smart Home', 'Automation'],
     name: 'Automatic Door Prototype',
     description: 'Open a model door when a person comes close, then close it safely.',
     icon: 'door',
@@ -164,7 +180,7 @@ export const projects = [
       component('Arduino UNO', 'arduino-uno-r3-compatible-board'),
       component('HC-SR04 Ultrasonic Sensor', 'hc-sr04-ultrasonic-sensor'),
       component('Servo Motor', 'sg90-micro-servo-motor'),
-      component('Cardboard or Model Door'),
+      component('Cardboard or Model Door', undefined, { onRequest: true }),
       component('Jumper Wires', 'jumper-wire-set'),
     ],
     input: 'Ultrasonic proximity sensor',
@@ -174,6 +190,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'medicine-reminder-box',
+    categories: ['Healthcare', 'Automation'],
     name: 'Medicine Reminder Box',
     description: 'Create a timed reminder box that alerts users at scheduled times.',
     icon: 'health',
@@ -192,6 +209,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'heart-rate-alert-demo',
+    categories: ['Healthcare', 'Education'],
     name: 'Heart Rate Alert Demo',
     description: 'Build an educational pulse-reading prototype with a simple visual alert.',
     icon: 'health',
@@ -209,6 +227,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'childrens-learning-quiz',
+    categories: ['Education'],
     name: 'Children’s Learning Quiz',
     description: 'Make a button-based quiz that gives lights and sounds for correct answers.',
     icon: 'learning',
@@ -227,6 +246,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'greenhouse-temperature-controller',
+    categories: ['Agriculture', 'Automation'],
     name: 'Greenhouse Temperature Controller',
     description: 'Monitor a small greenhouse model and turn on a fan when it gets warm.',
     icon: 'greenhouse',
@@ -245,6 +265,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'fire-and-smoke-alarm',
+    categories: ['Smart Home'],
     name: 'Fire and Smoke Alarm',
     description: 'Detect smoke in a safe demonstration environment and trigger an alert.',
     icon: 'fire',
@@ -262,6 +283,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'parking-distance-indicator',
+    categories: ['Robotics', 'Automation'],
     name: 'Parking Distance Indicator',
     description: 'Show how close an object is with LEDs and changing buzzer speed.',
     icon: 'parking',
@@ -279,6 +301,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'touchless-sanitizer-dispenser',
+    categories: ['Healthcare', 'Automation'],
     name: 'Touchless Sanitizer Dispenser',
     description: 'Dispense a small amount of liquid automatically when a hand is detected.',
     icon: 'sanitizer',
@@ -286,7 +309,7 @@ export const projects = [
       component('Arduino UNO', 'arduino-uno-r3-compatible-board'),
       component('IR Proximity Sensor', 'ir-proximity-sensor-module'),
       component('Servo Motor', 'sg90-micro-servo-motor'),
-      component('Mini Pump'),
+      component('Mini Pump', undefined, { onRequest: true }),
       component('Jumper Wires', 'jumper-wire-set'),
     ],
     input: 'IR hand-proximity sensor',
@@ -296,6 +319,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'smart-dustbin-monitor',
+    categories: ['IoT', 'Smart Home'],
     name: 'Smart Dustbin Level Monitor',
     description: 'Estimate when a bin is full and alert the user with a light or buzzer.',
     icon: 'dustbin',
@@ -314,6 +338,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'automatic-street-light',
+    categories: ['Automation', 'Education'],
     name: 'Automatic Street Light',
     description: 'Turn model street lights on at low light and off during daylight.',
     icon: 'street-light',
@@ -331,6 +356,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'password-door-lock',
+    categories: ['Smart Home', 'Automation'],
     name: 'Password Door Lock',
     description: 'Make a keypad-controlled model door lock with feedback for valid access.',
     icon: 'lock',
@@ -349,6 +375,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'temperature-controlled-fan',
+    categories: ['Smart Home', 'Automation'],
     name: 'Temperature Controlled Fan',
     description: 'Run a fan automatically when room temperature rises above a selected limit.',
     icon: 'fan',
@@ -367,6 +394,7 @@ export const projects = [
   }),
   beginnerProject({
     id: 'water-leak-detector',
+    categories: ['Smart Home'],
     name: 'Water Leak Detector',
     description: 'Detect water leakage on a test surface and immediately warn the user.',
     icon: 'leak',
