@@ -1,13 +1,16 @@
 export const CART_STORAGE_KEY = 'spark-lab-cart'
 
+export function getAllowedQuantity(product, quantity) {
+  const requestedQuantity = Math.max(1, Math.floor(Number(quantity) || 1))
+  const availableStock = Number(product.stock_qty)
+  if (!Number.isFinite(availableStock)) return requestedQuantity
+  return Math.min(requestedQuantity, Math.max(0, Math.floor(availableStock)))
+}
+
 function normalizeStoredItem(item) {
   if (!item?.product?.product_id || !item.product.active) return null
 
-  const requestedQuantity = Math.max(1, Math.floor(Number(item.quantity) || 1))
-  const availableStock = Number(item.product.stock_qty)
-  const quantity = Number.isFinite(availableStock)
-    ? Math.min(requestedQuantity, Math.max(0, Math.floor(availableStock)))
-    : requestedQuantity
+  const quantity = getAllowedQuantity(item.product, item.quantity)
 
   if (quantity === 0) return null
 
