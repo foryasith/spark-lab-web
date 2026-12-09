@@ -79,7 +79,7 @@
   }
 }
 
-@media (max-width: 64rem) {
+@container cart-items (max-width: 50rem) {
   .cart-item {
     grid-template-columns: 5rem minmax(0, 1fr) auto;
   }
@@ -104,7 +104,7 @@
   }
 }
 
-@media (max-width: 34rem) {
+@container cart-items (max-width: 32rem) {
   .cart-item {
     grid-template-columns: 4rem minmax(0, 1fr) 2.5rem;
     align-items: start;

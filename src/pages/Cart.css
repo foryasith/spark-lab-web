@@ -59,6 +59,7 @@
 
 .cart-items {
   display: grid;
+  container: cart-items / inline-size;
   gap: var(--space-md);
 }
 
@@ -91,6 +92,7 @@
 .cart-summary-row strong {
   color: var(--color-primary);
   font-size: 1.2rem;
+  text-align: right;
 }
 
 .cart-missing-components {
