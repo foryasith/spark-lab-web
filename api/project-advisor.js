@@ -18,6 +18,9 @@ function validateRequestBody(value) {
     budgetRange: cleanText(value.budgetRange, 80) || 'Not Sure',
     existingComponents: cleanText(value.existingComponents, 1000),
     specialRequirements: cleanText(value.specialRequirements, 1000),
+    ...(typeof value.followUpQuestion === 'string' && value.followUpQuestion.trim()
+      ? { followUpQuestion: cleanText(value.followUpQuestion, 800) }
+      : {}),
     requirements: Array.isArray(value.requirements)
       ? value.requirements.map((item) => cleanText(item, 80)).filter(Boolean).slice(0, 20)
       : [],
