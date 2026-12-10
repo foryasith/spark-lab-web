@@ -46,11 +46,15 @@ function ProjectComponentList({ title, components, selectedProductSlugs, quantit
               <div className="project-component-details">
                 {product ? <Link to={productPath}>{name}</Link> : <strong>{name}</strong>}
                 <small className={inStock ? 'project-component-in-stock' : undefined}>{status}</small>
-                <small>Build quantity {quantity} · {formatPriceLkr(inStock ? unitPrice : null, 'Price on request')}{inStock && unitPrice !== null ? ' / unit' : ''}</small>
+                <small className="project-component-meta">
+                  <span>Build qty {quantity}</span>
+                  <span>{formatPriceLkr(inStock ? unitPrice : null, 'Price on request')}{inStock && unitPrice !== null ? ' / unit' : ''}</span>
+                </small>
                 {!inStock && unitPrice !== null && <small>Catalog price {formatPriceLkr(unitPrice)} / unit</small>}
                 {isSelected && (
                   <label className="project-component-quantity">
-                    Cart quantity <span className="sr-only">for {name}</span>
+                    <span aria-hidden="true">Cart qty</span>
+                    <span className="sr-only">Cart quantity for {name}</span>
                     <input type="number" min="1" max={Math.floor(product.stock_qty)} step="1"
                       value={quantities.get(product.product_id) ?? quantity}
                       onChange={(event) => onChangeQuantity(product, event.target.value)} />

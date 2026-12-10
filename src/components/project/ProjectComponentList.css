@@ -91,6 +91,12 @@
 
 .project-component-section .project-component-in-stock { color: var(--color-secondary); font-weight: 700; }
 
+.project-component-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .5rem;
+}
+
 .project-component-quantity {
   display: flex;
   flex-wrap: wrap;
@@ -121,7 +127,48 @@
 
 @media (max-width: 38rem) {
   .project-component-section ul {
-    grid-template-columns: 1fr;
+    gap: .5rem;
+  }
+
+  .project-component-section li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 2.75rem 1fr;
+    align-items: start;
+    gap: .35rem;
+    padding: .5rem;
+  }
+
+  .project-component-image {
+    grid-area: 1 / 1;
+    align-self: center;
+  }
+
+  .project-component-select,
+  .project-component-section li > svg {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+
+  .project-component-section li > svg {
+    align-self: center;
+    margin: 0;
+  }
+
+  .project-component-section li:not(:has(.project-component-image)) > svg {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .project-component-details {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .project-component-meta {
+    flex-direction: column;
   }
 
   .project-component-select {
@@ -130,5 +177,10 @@
     place-items: center;
   }
 
-  .project-component-quantity input { min-height: 2.75rem; font-size: 1rem; }
+  .project-component-quantity {
+    margin-top: auto;
+    padding-top: .25rem;
+  }
+
+  .project-component-quantity input { width: 2.75rem; min-height: 2.75rem; font-size: 1rem; }
 }
