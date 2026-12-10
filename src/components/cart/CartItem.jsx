@@ -55,18 +55,20 @@ function CartItem({ item }) {
 
       <p className="cart-item-unit-price">{formatPriceLkr(unitPrice, 'Price on request')}</p>
 
-      <QuantitySelector
-        quantity={quantity}
-        productName={productName}
-        onDecrease={() => updateQuantity(product.product_id, quantity - 1)}
-        onIncrease={() => updateQuantity(product.product_id, quantity + 1)}
-        decreaseDisabled={quantity <= 1}
-        increaseDisabled={hasStockLimit && quantity >= availableStock}
-      />
+      <div className="cart-item-purchase">
+        <QuantitySelector
+          quantity={quantity}
+          productName={productName}
+          onDecrease={() => updateQuantity(product.product_id, quantity - 1)}
+          onIncrease={() => updateQuantity(product.product_id, quantity + 1)}
+          decreaseDisabled={quantity <= 1}
+          increaseDisabled={hasStockLimit && quantity >= availableStock}
+        />
 
-      <p className="cart-item-subtotal">
-        {formatPriceLkr(unitPrice === null ? null : unitPrice * quantity, 'Price on request')}
-      </p>
+        <p className={`cart-item-subtotal${unitPrice === null ? ' cart-item-subtotal--unpriced' : ''}`}>
+          {formatPriceLkr(unitPrice === null ? null : unitPrice * quantity, 'Price on request')}
+        </p>
+      </div>
 
       <button
         className="cart-item-remove"
