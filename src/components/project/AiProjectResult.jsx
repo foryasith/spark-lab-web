@@ -172,7 +172,7 @@ function AiProjectResult({
                 <span>Ask your own question</span>
                 <textarea name="followUpQuestion" rows={3} maxLength={800}
                   required={result.clarifying_questions.length === 0}
-                  placeholder="What would you like to know about this build?" />
+                  placeholder="Ask about this build" />
               </label>
             </div>
             <button className="btn btn-secondary" type="submit" disabled={isRefining}>
@@ -203,7 +203,7 @@ function AiProjectResult({
             <h4 id="ai-download-actions-title">Save Project Plan</h4>
             <p>Your result stays available until this browser session is closed.</p>
             <div>
-              <button type="button" onClick={() => onDownload?.('pdf')}><Printer aria-hidden="true" size={15} /> Save as PDF</button>
+              <button type="button" aria-label="Save as PDF" onClick={() => onDownload?.('pdf')}><Printer aria-hidden="true" size={15} /> PDF</button>
               <button type="button" onClick={() => onDownload?.('word')}><FileText aria-hidden="true" size={15} /> Word</button>
               <button type="button" onClick={() => onDownload?.('text')}><FileDown aria-hidden="true" size={15} /> Text</button>
             </div>
