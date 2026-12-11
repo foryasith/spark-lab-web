@@ -67,7 +67,7 @@ function Shop() {
   const searchIsActive = searchTerm.trim().length > 0
   const filtersAreActive = selectedCategory !== 'all' || availability !== 'all'
   const productCount = displayedProducts.length
-  const productCountLabel = `${productCount} ${productCount === 1 ? 'product' : 'products'}`
+  const productCountLabel = productCount === 1 ? 'product' : 'products'
 
   useEffect(() => {
     const dialog = sourcingDialog.current
@@ -174,6 +174,11 @@ function Shop() {
               onClear={() => changeSearch('')}
             />
 
+            <p className="shop-result-count" aria-live="polite">
+              <strong>{productCount}</strong>{' '}
+              <span>{productCountLabel}{(searchIsActive || filtersAreActive) && ' found'}</span>
+            </p>
+
             <ShopFilters
               categories={categoryOptions}
               selectedCategory={selectedCategory}
@@ -188,16 +193,12 @@ function Shop() {
               }}
               onClear={clearFilters}
               isActive={filtersAreActive}
-            />
-
-            <ShopSort value={sortOption} onChange={(value) => {
-              setSortOption(value)
-              updatePage(1, { replace: true })
-            }} />
-
-            <p className="shop-result-count" aria-live="polite">
-              {productCountLabel}{(searchIsActive || filtersAreActive) && ' found'}
-            </p>
+            >
+              <ShopSort value={sortOption} onChange={(value) => {
+                setSortOption(value)
+                updatePage(1, { replace: true })
+              }} />
+            </ShopFilters>
           </div>
 
           <ProductGrid

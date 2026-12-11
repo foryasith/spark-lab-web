@@ -12,6 +12,7 @@ function ShopFilters({
   onAvailabilityChange,
   onClear,
   isActive,
+  children,
 }) {
   return (
     <div className="shop-filters" aria-label="Product filters">
@@ -56,6 +57,8 @@ function ShopFilters({
           <option value="out-of-stock">Out of Stock</option>
         </select>
       </label>
+
+      {children}
 
       {isActive && (
         <button className="shop-clear-filters" type="button" onClick={onClear}>
