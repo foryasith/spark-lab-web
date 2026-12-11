@@ -70,22 +70,16 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .shop-clear-filters {
-    grid-column: 1 / -1;
-    justify-self: start;
-  }
 }
 
 @media (max-width: 42rem) {
-  .shop-filters:has(.shop-subcategory-control) { grid-template-columns: minmax(0, 1fr); }
-}
-
-@media (max-width: 30rem) {
-  .shop-filters {
-    grid-template-columns: 1fr;
+  .shop-filters:not(:has(.shop-subcategory-control)) > .shop-filter-control:first-child {
+    grid-column: 1 / -1;
   }
 
-  .shop-clear-filters {
-    grid-column: auto;
+  .shop-filters select {
+    padding-inline: .5rem .875rem;
+    font-size: .875rem;
+    text-overflow: ellipsis;
   }
 }
