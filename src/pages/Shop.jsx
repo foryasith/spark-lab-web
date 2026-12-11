@@ -57,6 +57,8 @@ function Shop() {
   const pageProducts = displayedProducts.slice(pageStart, pageStart + productsPerPage)
   const searchIsActive = searchTerm.trim().length > 0
   const filtersAreActive = selectedCategory !== 'all' || availability !== 'all'
+  const productCount = displayedProducts.length
+  const productCountLabel = `${productCount} ${productCount === 1 ? 'product' : 'products'}`
 
   useEffect(() => {
     const dialog = sourcingDialog.current
@@ -169,9 +171,7 @@ function Shop() {
             }} />
 
             <p className="shop-result-count" aria-live="polite">
-              {searchIsActive || filtersAreActive
-                ? `${displayedProducts.length} products found`
-                : `${displayedProducts.length} products`}
+              {productCountLabel}{(searchIsActive || filtersAreActive) && ' found'}
             </p>
           </div>
 

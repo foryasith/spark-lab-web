@@ -27,11 +27,17 @@ function ProductGrid({
     )
   }
 
+  const seenProducts = new Map()
+
   return (
     <div className="product-grid">
-      {products.map((product) => (
-        <ProductCard key={product.product_id} product={product} />
-      ))}
+      {products.map((product) => {
+        // Sheet rows can share an ID, so include the product's route in its key.
+        const identity = JSON.stringify([product.product_id, product.slug])
+        const occurrence = seenProducts.get(identity) ?? 0
+        seenProducts.set(identity, occurrence + 1)
+        return <ProductCard key={`${identity}:${occurrence}`} product={product} />
+      })}
     </div>
   )
 }
