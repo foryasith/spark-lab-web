@@ -5,6 +5,9 @@ function ShopFilters({
   categories,
   selectedCategory,
   onCategoryChange,
+  subcategories,
+  selectedSubcategory,
+  onSubcategoryChange,
   availability,
   onAvailabilityChange,
   onClear,
@@ -26,6 +29,21 @@ function ShopFilters({
           ))}
         </select>
       </label>
+
+      {subcategories.length > 0 && (
+        <label className="shop-filter-control shop-subcategory-control">
+          <span>Subcategory</span>
+          <select
+            value={selectedSubcategory}
+            onChange={(event) => onSubcategoryChange(event.target.value)}
+          >
+            <option value="all">All Subcategories</option>
+            {subcategories.map((subcategory) => (
+              <option key={subcategory} value={subcategory}>{subcategory}</option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <label className="shop-filter-control">
         <span>Availability</span>

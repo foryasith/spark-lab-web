@@ -10,7 +10,7 @@ import { shopCategoryNames } from '../data/categories'
 import useCatalog from '../hooks/useCatalog'
 import useSeo from '../hooks/useSeo'
 import analytics from '../utils/analytics'
-import { filterProducts, getProductCategories } from '../utils/productFilters'
+import { filterProducts, getProductCategories, getProductSubcategories } from '../utils/productFilters'
 import { filterProductsBySearch } from '../utils/productSearch'
 import { sortProducts } from '../utils/productSort'
 import './Shop.css'
@@ -41,11 +41,20 @@ function Shop() {
   const selectedCategory = categoryOptions.includes(categoryFromUrl)
     ? categoryFromUrl
     : 'all'
+  const subcategoryOptions = useMemo(
+    () => getProductSubcategories(products, selectedCategory),
+    [products, selectedCategory],
+  )
+  const subcategoryFromUrl = searchParams.get('subcategory')
+  const selectedSubcategory = subcategoryOptions.includes(subcategoryFromUrl)
+    ? subcategoryFromUrl
+    : 'all'
   const searchedProducts = filterProductsBySearch(products, searchTerm)
   const filteredProducts = filterProducts(
     searchedProducts,
     selectedCategory,
     availability,
+    selectedSubcategory,
   )
   const displayedProducts = sortProducts(filteredProducts, sortOption)
   const pageCount = Math.max(1, Math.ceil(displayedProducts.length / productsPerPage))
@@ -79,16 +88,21 @@ function Shop() {
   }, [searchTerm, displayedProducts.length])
 
   useEffect(() => {
-    if (!categoryFromUrl || categoryOptions.includes(categoryFromUrl)) return
+    if (isLoading || error) return
+    const invalidCategory = categoryFromUrl !== null && selectedCategory === 'all'
+    const invalidSubcategory = subcategoryFromUrl !== null && selectedSubcategory === 'all'
+    if (!invalidCategory && !invalidSubcategory) return
 
     const nextSearchParams = new URLSearchParams(searchParams)
-    nextSearchParams.delete('category')
+    if (invalidCategory) nextSearchParams.delete('category')
+    if (invalidSubcategory) nextSearchParams.delete('subcategory')
     setSearchParams(nextSearchParams, { replace: true })
-  }, [categoryFromUrl, categoryOptions, searchParams, setSearchParams])
+  }, [categoryFromUrl, error, isLoading, searchParams, selectedCategory, selectedSubcategory, setSearchParams, subcategoryFromUrl])
 
   const handleCategoryChange = (category) => {
     const nextSearchParams = new URLSearchParams(searchParams)
     nextSearchParams.delete('page')
+    nextSearchParams.delete('subcategory')
 
     if (category === 'all') {
       nextSearchParams.delete('category')
@@ -96,6 +110,14 @@ function Shop() {
       nextSearchParams.set('category', category)
     }
 
+    setSearchParams(nextSearchParams)
+  }
+
+  function handleSubcategoryChange(subcategory) {
+    const nextSearchParams = new URLSearchParams(searchParams)
+    nextSearchParams.delete('page')
+    if (subcategory === 'all') nextSearchParams.delete('subcategory')
+    else nextSearchParams.set('subcategory', subcategory)
     setSearchParams(nextSearchParams)
   }
 
@@ -156,6 +178,9 @@ function Shop() {
               categories={categoryOptions}
               selectedCategory={selectedCategory}
               onCategoryChange={handleCategoryChange}
+              subcategories={subcategoryOptions}
+              selectedSubcategory={selectedSubcategory}
+              onSubcategoryChange={handleSubcategoryChange}
               availability={availability}
               onAvailabilityChange={(value) => {
                 setAvailability(value)

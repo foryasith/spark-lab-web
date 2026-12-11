@@ -4,7 +4,16 @@ export function getProductCategories(products) {
   )
 }
 
-export function filterProducts(products, selectedCategory, availability) {
+export function getProductSubcategories(products, category) {
+  if (category === 'all') return []
+
+  return [...new Set(products
+    .filter((product) => product.main_category === category)
+    .map((product) => product.subcategory)
+    .filter(Boolean))].sort((first, second) => first.localeCompare(second))
+}
+
+export function filterProducts(products, selectedCategory, availability, selectedSubcategory = 'all') {
   return products.filter((product) => {
     const matchesCategory =
       selectedCategory === 'all' || product.main_category === selectedCategory
@@ -14,6 +23,9 @@ export function filterProducts(products, selectedCategory, availability) {
       (availability === 'in-stock' && product.in_stock) ||
       (availability === 'out-of-stock' && !product.in_stock)
 
-    return matchesCategory && matchesAvailability
+    const matchesSubcategory =
+      selectedSubcategory === 'all' || product.subcategory === selectedSubcategory
+
+    return matchesCategory && matchesSubcategory && matchesAvailability
   })
 }
