@@ -33,7 +33,11 @@
 
 .shop-toolbar > :not(.christmas-scene) { z-index: 1; }
 
-.shop-toolbar > .shop-filters { grid-column: 1 / -1; }
+.shop-toolbar > .shop-filters { grid-area: 2 / 1 / auto / -1; }
+
+.shop-toolbar > .shop-clear-filters { grid-area: 2 / 2; justify-self: end; }
+
+.shop-toolbar:has(> .shop-clear-filters) > .shop-filters { grid-column: 1; }
 
 .shop-toolbar:has(> .christmas-scene) { padding-block: max(var(--space-lg), 1.875rem); }
 
@@ -95,19 +99,26 @@
 @media (max-width: 42rem) {
   .shop-toolbar {
     gap: var(--space-sm);
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     padding: var(--space-md);
   }
 
+  .shop-toolbar > .product-search { grid-area: 1 / 1 / auto / -1; }
+
   .shop-result-count {
+    grid-area: 2 / 1;
+    align-self: center;
     flex-direction: row;
     align-items: baseline;
     gap: .375rem;
     min-height: auto;
   }
 
-  .shop-toolbar > :not(.shop-result-count) {
-    width: 100%;
+  .shop-toolbar > .shop-clear-filters { align-self: center; }
+
+  .shop-toolbar > .shop-filters,
+  .shop-toolbar:has(> .shop-clear-filters) > .shop-filters {
+    grid-area: 3 / 1 / auto / -1;
   }
 }
 .shop-sourcing-dialog {

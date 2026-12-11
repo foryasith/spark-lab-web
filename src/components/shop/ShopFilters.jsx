@@ -1,4 +1,3 @@
-import { RotateCcw } from 'lucide-react'
 import './ShopFilters.css'
 
 function ShopFilters({
@@ -10,8 +9,6 @@ function ShopFilters({
   onSubcategoryChange,
   availability,
   onAvailabilityChange,
-  onClear,
-  isActive,
   children,
 }) {
   return (
@@ -59,13 +56,6 @@ function ShopFilters({
       </label>
 
       {children}
-
-      {isActive && (
-        <button className="shop-clear-filters" type="button" onClick={onClear}>
-          <RotateCcw aria-hidden="true" size={15} />
-          Clear Filters
-        </button>
-      )}
     </div>
   )
 }

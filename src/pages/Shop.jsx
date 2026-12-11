@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import ProductGrid from '../components/product/ProductGrid'
 import ChristmasScene from '../components/seasonal/ChristmasScene'
@@ -179,6 +179,13 @@ function Shop() {
               <span>{productCountLabel}{(searchIsActive || filtersAreActive) && ' found'}</span>
             </p>
 
+            {filtersAreActive && (
+              <button className="shop-clear-filters" type="button" onClick={clearFilters}>
+                <RotateCcw aria-hidden="true" size={15} />
+                Clear Filters
+              </button>
+            )}
+
             <ShopFilters
               categories={categoryOptions}
               selectedCategory={selectedCategory}
@@ -191,8 +198,6 @@ function Shop() {
                 setAvailability(value)
                 updatePage(1, { replace: true })
               }}
-              onClear={clearFilters}
-              isActive={filtersAreActive}
             >
               <ShopSort value={sortOption} onChange={(value) => {
                 setSortOption(value)
