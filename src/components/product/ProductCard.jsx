@@ -65,15 +65,21 @@ function ProductCard({ product = {} }) {
       </Link>
 
       <div className="product-card-actions">
-        <button
-          className="btn btn-secondary product-card-button"
-          type="button"
-          disabled={!inStock}
-          onClick={() => addToCart(product)}
-        >
-          <ShoppingCart aria-hidden="true" size={16} />
-          Add to Cart
-        </button>
+        {inStock && product.color_options?.length > 0 ? (
+          <Link className="btn btn-secondary product-card-button" to={productPath}>
+            Choose Color
+          </Link>
+        ) : (
+          <button
+            className="btn btn-secondary product-card-button"
+            type="button"
+            disabled={!inStock}
+            onClick={() => addToCart(product)}
+          >
+            <ShoppingCart aria-hidden="true" size={16} />
+            Add to Cart
+          </button>
+        )}
       </div>
     </article>
   )

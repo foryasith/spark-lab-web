@@ -28,6 +28,7 @@ function ProductDetails() {
   const { addToCart } = useCart()
   const { products, isLoading, error, reload } = useCatalog()
   const [quantityState, setQuantityState] = useState({ productId: '', quantity: 1 })
+  const [colorState, setColorState] = useState({ slug: '', color: '' })
   const product = products.find((item) => item.slug === slug)
 
   const productName = product ? String(product.name ?? '').trim() : ''
@@ -105,7 +106,10 @@ function ProductDetails() {
   }
 
   const specifications = normalizeProductSpecs(product.key_specs)
-  const whatsappOrderUrl = createWhatsAppProductUrl(product, quantity)
+  const colorOptions = product.color_options ?? []
+  const selectedColor = colorState.slug === slug && colorOptions.includes(colorState.color) ? colorState.color : ''
+  const canOrder = colorOptions.length === 0 || Boolean(selectedColor)
+  const whatsappOrderUrl = canOrder ? createWhatsAppProductUrl(product, quantity, selectedColor) : undefined
   const relatedProducts = product.main_category
     ? products
         .filter(
@@ -175,6 +179,16 @@ function ProductDetails() {
 
               {description && <p className="product-detail-description">{description}</p>}
 
+              {colorOptions.length > 0 && (
+                <label className="product-detail-color">
+                  <span>Color</span>
+                  <select value={selectedColor} onChange={(event) => setColorState({ slug, color: event.target.value })}>
+                    <option value="" disabled>Choose a color</option>
+                    {colorOptions.map((color) => <option key={color} value={color}>{color}</option>)}
+                  </select>
+                </label>
+              )}
+
               <div className="product-detail-quantity">
                 <span>Quantity</span>
                 <QuantitySelector
@@ -196,8 +210,8 @@ function ProductDetails() {
                 <button
                   className="btn btn-secondary"
                   type="button"
-                  disabled={!product.in_stock}
-                  onClick={() => addToCart(product, quantity)}
+                  disabled={!product.in_stock || !canOrder}
+                  onClick={() => addToCart(product, quantity, selectedColor)}
                 >
                   <ShoppingCart aria-hidden="true" size={18} />
                   Add to Cart
@@ -205,6 +219,7 @@ function ProductDetails() {
                 <a
                   className="btn product-whatsapp-button"
                   href={whatsappOrderUrl}
+                  aria-disabled={!canOrder || undefined}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => analytics.trackWhatsAppProductOrder(product, quantity)}
