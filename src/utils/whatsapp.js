@@ -26,7 +26,7 @@ export function createWhatsAppUrl(message) {
   return `https://wa.me/${WHATSAPP_NUMBER}${query}`
 }
 
-export function createWhatsAppProductMessage(product, quantity = 1) {
+export function createWhatsAppProductMessage(product, quantity = 1, color = '') {
   const productName = String(product?.name ?? '').trim() || 'Product inquiry'
   const sku = String(product?.sku ?? '').trim()
   const messageLines = [
@@ -38,6 +38,7 @@ export function createWhatsAppProductMessage(product, quantity = 1) {
   ]
 
   if (sku) messageLines.push(`SKU: ${sku}`)
+  if (color || product?.color_options?.length) messageLines.push(`Color: ${color || 'To confirm'}`)
 
   messageLines.push(
     `Price: ${formatWhatsAppPrice(product?.price_lkr)}`,
@@ -51,8 +52,8 @@ export function createWhatsAppProductMessage(product, quantity = 1) {
   return messageLines.join('\n')
 }
 
-export function createWhatsAppProductUrl(product, quantity = 1) {
-  const message = createWhatsAppProductMessage(product, quantity)
+export function createWhatsAppProductUrl(product, quantity = 1, color = '') {
+  const message = createWhatsAppProductMessage(product, quantity, color)
   return createWhatsAppUrl(message)
 }
 
@@ -64,12 +65,13 @@ export function createWhatsAppCartMessage(cartItems, missingComponents = []) {
 
   if (cartItems.length > 0) messageLines.push('I would like to order these products:', '')
 
-  cartItems.forEach(({ product, quantity }, index) => {
+  cartItems.forEach(({ product, quantity, color }, index) => {
     const productName = String(product?.name ?? '').trim() || 'Product inquiry'
     const sku = String(product?.sku ?? '').trim()
 
     messageLines.push(`${index + 1}. ${productName}`)
     if (sku) messageLines.push(`SKU: ${sku}`)
+    if (color || product?.color_options?.length) messageLines.push(`Color: ${color || 'To confirm'}`)
     messageLines.push(
       `Price: ${formatWhatsAppPrice(product?.price_lkr)}`,
       `Quantity: ${getSafeQuantity(quantity)}`,
