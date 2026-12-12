@@ -69,6 +69,22 @@ function cleanImageAlt(value) {
   return cleaned
 }
 
+function normalizeColorImages(value, colors) {
+  const colorNames = new Set(colors.map((color) => color.toLowerCase()))
+  const images = new Map()
+
+  for (const entry of cleanString(value).split(/[|\r\n]+/)) {
+    const separator = entry.indexOf('=')
+    if (separator < 0) continue
+
+    const color = entry.slice(0, separator).trim().toLowerCase()
+    const url = cleanImageUrl(entry.slice(separator + 1))
+    if (url && colorNames.has(color)) images.set(color, url)
+  }
+
+  return Object.fromEntries(images)
+}
+
 export function normalizeCatalogProduct(row = {}) {
   const name = cleanString(row.name)
   const productId = cleanString(row.product_id)
@@ -85,6 +101,7 @@ export function normalizeCatalogProduct(row = {}) {
     price_lkr: normalizeCatalogNumber(row.price_lkr),
     stock_qty: stockQuantity,
     color_options: [...new Map(colors.map((color) => [color.toLowerCase(), color])).values()],
+    color_image_urls: normalizeColorImages(row.color_image_urls, colors),
     in_stock: explicitStock
       ? normalizeCatalogBoolean(row.in_stock, stockQuantity > 0)
       : stockQuantity > 0,
