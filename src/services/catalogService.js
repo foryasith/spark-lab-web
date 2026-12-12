@@ -74,6 +74,7 @@ export function normalizeCatalogProduct(row = {}) {
   const productId = cleanString(row.product_id)
   const stockQuantity = Math.max(0, normalizeCatalogNumber(row.stock_qty, 0))
   const explicitStock = cleanString(row.in_stock)
+  const colors = cleanString(row.color_options).split(',').map((color) => color.trim()).filter(Boolean)
 
   return {
     product_id: productId,
@@ -83,6 +84,7 @@ export function normalizeCatalogProduct(row = {}) {
     subcategory: cleanString(row.subcategory),
     price_lkr: normalizeCatalogNumber(row.price_lkr),
     stock_qty: stockQuantity,
+    color_options: [...new Map(colors.map((color) => [color.toLowerCase(), color])).values()],
     in_stock: explicitStock
       ? normalizeCatalogBoolean(row.in_stock, stockQuantity > 0)
       : stockQuantity > 0,
