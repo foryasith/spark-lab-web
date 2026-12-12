@@ -108,6 +108,7 @@ function ProductDetails() {
   const specifications = normalizeProductSpecs(product.key_specs)
   const colorOptions = product.color_options ?? []
   const selectedColor = colorState.slug === slug && colorOptions.includes(colorState.color) ? colorState.color : ''
+  const colorImage = selectedColor ? product.color_image_urls?.[selectedColor.toLowerCase()] : undefined
   const canOrder = colorOptions.length === 0 || Boolean(selectedColor)
   const whatsappOrderUrl = canOrder ? createWhatsAppProductUrl(product, quantity, selectedColor) : undefined
   const relatedProducts = product.main_category
@@ -147,10 +148,12 @@ function ProductDetails() {
           <div className="product-detail-layout">
             <div className="product-detail-media">
               <ProductImage
-                key={product.product_id}
+                key={JSON.stringify([product.slug, colorImage])}
                 product={product}
                 imageUrl={product.image_url}
                 name={productName}
+                preferredImageUrl={colorImage}
+                preferredImageAlt={`${productName} in ${selectedColor}`}
               />
             </div>
 

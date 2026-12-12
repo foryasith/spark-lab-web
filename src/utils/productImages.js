@@ -21,12 +21,13 @@ export function isValidImageUrl(url) {
  * Filters out invalid/empty URLs and duplicate entries.
  * Returns an array with at least one image URL (or [PRODUCT_PLACEHOLDER]).
  */
-export function getProductGalleryImages(product) {
+export function getProductGalleryImages(product, preferredImageUrl) {
   if (!product || typeof product !== 'object') {
     return [PRODUCT_PLACEHOLDER]
   }
 
   const rawCandidates = [
+    preferredImageUrl,
     product.image_url,
     product.image_url_2,
     product.image_url_3,

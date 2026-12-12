@@ -8,14 +8,13 @@ import {
 } from '../../utils/productImages'
 import './ProductImage.css'
 
-function ProductImage({ product, imageUrl, name }) {
+function ProductImage({ product, imageUrl, name, preferredImageUrl, preferredImageAlt }) {
   const productObj =
     product && typeof product === 'object'
       ? product
       : { image_url: imageUrl, name }
 
-  const rawGallery = getProductGalleryImages(productObj)
-  const imageAlt = getProductImageAlt(productObj, name || 'Product')
+  const rawGallery = getProductGalleryImages(productObj, preferredImageUrl)
   const productName = String(productObj.name || name || 'Product').trim()
 
   const [selectedIndex, setSelectedIndex] = useState(0)
@@ -27,6 +26,9 @@ function ProductImage({ product, imageUrl, name }) {
 
   const safeIndex = selectedIndex < displayGallery.length ? selectedIndex : 0
   const activeImage = displayGallery[safeIndex] || PRODUCT_PLACEHOLDER
+  const imageAlt = activeImage === preferredImageUrl && preferredImageAlt
+    ? preferredImageAlt
+    : getProductImageAlt(productObj, name || 'Product')
 
   const handleImageError = (failedUrl) => {
     if (failedUrl && failedUrl !== PRODUCT_PLACEHOLDER) {
