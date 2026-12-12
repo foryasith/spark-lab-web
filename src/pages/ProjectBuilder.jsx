@@ -35,7 +35,7 @@ import useCatalog from '../hooks/useCatalog'
 import useCart from '../hooks/useCart'
 import useSeo from '../hooks/useSeo'
 import analytics from '../utils/analytics'
-import { getAllowedQuantity } from '../utils/cartStorage'
+import { getAllowedQuantity, getCartProductQuantity } from '../utils/cartStorage'
 import { createProjectIdeaPrefill, getProjectCartLines, resolveProjectComponents } from '../utils/projectBuild'
 import { loadStarredProjectIds, saveStarredProjectIds } from '../utils/projectStorage'
 import './ProjectBuilder.css'
@@ -206,7 +206,7 @@ function ProjectBuilder() {
   function addProjectParts(includeMissing) {
     let unitsAdded = 0
     for (const { product, quantity } of cartLines) {
-      const inCart = cartItems.find((item) => item.product.product_id === product.product_id)?.quantity ?? 0
+      const inCart = getCartProductQuantity(cartItems, product)
       const quantityToAdd = getAllowedQuantity(product, inCart + quantity) - inCart
       if (quantityToAdd <= 0) continue
       addToCart(product, quantityToAdd)

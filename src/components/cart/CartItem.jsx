@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import useCart from '../../hooks/useCart'
+import { getCartProductQuantity } from '../../utils/cartStorage'
 import { formatPriceLkr, getCatalogUnitPrice } from '../../utils/formatPrice'
 import {
   getPrimaryProductImage,
@@ -12,8 +13,8 @@ import QuantitySelector from './QuantitySelector'
 import './CartItem.css'
 
 function CartItem({ item }) {
-  const { product, quantity } = item
-  const { removeFromCart, updateQuantity } = useCart()
+  const { product, quantity, color } = item
+  const { cartItems, removeFromCart, updateQuantity } = useCart()
 
   const primaryImage = getPrimaryProductImage(product)
   const imageAlt = getProductImageAlt(product, product?.name || 'Product')
@@ -22,6 +23,7 @@ function CartItem({ item }) {
   const availableStock = Number(product.stock_qty)
   const hasStockLimit = Number.isFinite(availableStock)
   const productName = String(product.name ?? '').trim() || 'Unnamed component'
+  const productLabel = color ? `${productName}, ${color}` : productName
   const productCategory = String(product.main_category ?? '').trim() || 'Components'
   const productSlug = String(product.slug ?? '').trim()
   const productPath = productSlug ? `/product/${productSlug}` : '/shop'
@@ -50,6 +52,7 @@ function CartItem({ item }) {
         <h2>
           <Link to={productPath}>{productName}</Link>
         </h2>
+        {(color || product.color_options?.length > 0) && <p>Color: {color || 'To confirm'}</p>}
         {sku && <span>SKU: {sku}</span>}
       </div>
 
@@ -58,11 +61,11 @@ function CartItem({ item }) {
       <div className="cart-item-purchase">
         <QuantitySelector
           quantity={quantity}
-          productName={productName}
-          onDecrease={() => updateQuantity(product.product_id, quantity - 1)}
-          onIncrease={() => updateQuantity(product.product_id, quantity + 1)}
+          productName={productLabel}
+          onDecrease={() => updateQuantity(item, quantity - 1)}
+          onIncrease={() => updateQuantity(item, quantity + 1)}
           decreaseDisabled={quantity <= 1}
-          increaseDisabled={hasStockLimit && quantity >= availableStock}
+          increaseDisabled={hasStockLimit && getCartProductQuantity(cartItems, product) >= availableStock}
         />
 
         <p className={`cart-item-subtotal${unitPrice === null ? ' cart-item-subtotal--unpriced' : ''}`}>
@@ -73,8 +76,8 @@ function CartItem({ item }) {
       <button
         className="cart-item-remove"
         type="button"
-        onClick={() => removeFromCart(product.product_id)}
-        aria-label={`Remove ${productName} from cart`}
+        onClick={() => removeFromCart(item)}
+        aria-label={`Remove ${productLabel} from cart`}
       >
         <Trash2 aria-hidden="true" size={18} />
       </button>

@@ -6,6 +6,7 @@ import EmptyState from '../components/common/EmptyState'
 import useCart from '../hooks/useCart'
 import useSeo from '../hooks/useSeo'
 import analytics from '../utils/analytics'
+import { getCartItemKey } from '../utils/cartStorage'
 import { formatPriceLkr } from '../utils/formatPrice'
 import { createWhatsAppCartUrl } from '../utils/whatsapp'
 import './Cart.css'
@@ -81,7 +82,7 @@ function Cart() {
         <div className={hasCartItems ? 'container cart-layout' : 'container cart-layout cart-layout-sourcing'}>
           {hasCartItems && <div className="cart-items">
             {cartItems.map((item) => (
-              <CartItem key={item.product.product_id} item={item} />
+              <CartItem key={getCartItemKey(item)} item={item} />
             ))}
           </div>}
 

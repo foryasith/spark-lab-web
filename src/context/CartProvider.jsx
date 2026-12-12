@@ -1,14 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import useCatalog from '../hooks/useCatalog'
 import analytics from '../utils/analytics'
-import { getAllowedQuantity, loadCartItems, saveCartItems } from '../utils/cartStorage'
+import { getAllowedQuantity, getCartItemKey, getCartProductQuantity, loadCartItems, resolveCartItems, saveCartItems } from '../utils/cartStorage'
 import { getCatalogUnitPrice } from '../utils/formatPrice'
 import CartContext from './cartContext'
 
 function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(loadCartItems)
   const [missingComponents, setMissingComponents] = useState([])
-  const { products: catalogProducts, isLoading: isCatalogLoading } = useCatalog()
+  const { products: catalogProducts, isLoading: isCatalogLoading, error: catalogError } = useCatalog()
   const catalogById = useMemo(
     () => new Map(catalogProducts.map((product) => [product.product_id, product])),
     [catalogProducts],
@@ -17,82 +17,58 @@ function CartProvider({ children }) {
     () => new Map(catalogProducts.map((product) => [product.slug, product])),
     [catalogProducts],
   )
-  const resolvedCartItems = useMemo(() => {
-    if (isCatalogLoading) return cartItems
-
-    return cartItems.flatMap((item) => {
-      const catalogProduct =
-        catalogById.get(item.product.product_id) || catalogBySlug.get(item.product.slug)
-      if (!catalogProduct) return []
-
-      const quantity = getAllowedQuantity(catalogProduct, item.quantity)
-      return quantity > 0 ? [{ product: catalogProduct, quantity }] : []
-    })
-  }, [cartItems, catalogById, catalogBySlug, isCatalogLoading])
+  const resolveItems = useCallback((items) => {
+    if (isCatalogLoading || catalogError) return items
+    return resolveCartItems(items, (product) =>
+      catalogBySlug.get(product.slug) || catalogById.get(product.product_id),
+    )
+  }, [catalogById, catalogBySlug, catalogError, isCatalogLoading])
+  const resolvedCartItems = useMemo(() => resolveItems(cartItems), [cartItems, resolveItems])
 
   useEffect(() => {
     saveCartItems(resolvedCartItems)
   }, [resolvedCartItems])
 
-  const addToCart = (product, quantity = 1) => {
+  const addToCart = (product, quantity = 1, color = '') => {
     if (!product?.product_id || !product.active || !product.in_stock) return
+    if (color && !product.color_options?.includes(color)) return
 
     const quantityToAdd = getAllowedQuantity(product, quantity)
-    if (quantityToAdd === 0) return
+    const inCart = getCartProductQuantity(resolvedCartItems, product)
+    const availableToAdd = getAllowedQuantity(product, inCart + quantityToAdd) - inCart
+    if (availableToAdd <= 0) return
 
-    analytics.trackAddToCart(product, quantityToAdd)
-
-    setCartItems((currentItems) => {
-      const existingItem = currentItems.find(
-        (item) => {
-          const currentProduct =
-            catalogById.get(item.product.product_id) || catalogBySlug.get(item.product.slug)
-          return currentProduct?.product_id === product.product_id
-        },
-      )
-
-      if (!existingItem) {
-        return [...currentItems, { product, quantity: quantityToAdd }]
-      }
-
-      return currentItems.map((item) =>
-        (catalogById.get(item.product.product_id) || catalogBySlug.get(item.product.slug))
-          ?.product_id === product.product_id
-          ? {
-              product,
-              quantity: getAllowedQuantity(product, item.quantity + quantityToAdd),
-            }
-          : item,
-      )
-    })
+    analytics.trackAddToCart(product, availableToAdd)
+    setCartItems((currentItems) => resolveCartItems(
+      [...resolveItems(currentItems), { product, quantity: availableToAdd, color }],
+      (itemProduct) => itemProduct,
+    ))
   }
 
-  const removeFromCart = (productId) => {
-    analytics.trackRemoveFromCart(productId)
+  const removeFromCart = (item) => {
+    const key = getCartItemKey(item)
+    analytics.trackRemoveFromCart(item.product.product_id)
     setCartItems((currentItems) =>
-      currentItems.filter((item) => {
-        const currentProduct =
-          catalogById.get(item.product.product_id) || catalogBySlug.get(item.product.slug)
-        return currentProduct?.product_id !== productId
-      }),
+      resolveItems(currentItems).filter((line) => getCartItemKey(line) !== key),
     )
   }
 
-  const updateQuantity = (productId, quantity) => {
+  const updateQuantity = (item, quantity) => {
     if (quantity <= 0) {
-      removeFromCart(productId)
+      removeFromCart(item)
       return
     }
 
-    setCartItems((currentItems) =>
-      currentItems.map((item) => {
-        const currentProduct =
-          catalogById.get(item.product.product_id) || catalogBySlug.get(item.product.slug)
-        return currentProduct?.product_id === productId
-          ? { product: currentProduct, quantity: getAllowedQuantity(currentProduct, quantity) }
-          : item
-      }),
-    )
+    const key = getCartItemKey(item)
+    setCartItems((currentItems) => {
+      const items = resolveItems(currentItems)
+      const total = getCartProductQuantity(items, item.product)
+      return items.map((line) => {
+        if (getCartItemKey(line) !== key) return line
+        const otherQuantities = total - line.quantity
+        return { ...line, quantity: getAllowedQuantity(line.product, otherQuantities + quantity) - otherQuantities }
+      })
+    })
   }
 
   const clearCart = () => {

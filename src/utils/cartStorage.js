@@ -1,5 +1,41 @@
 export const CART_STORAGE_KEY = 'spark-lab-cart'
 
+function productKey(product) {
+  return product.slug || product.product_id
+}
+
+export function getCartItemKey({ product, color }) {
+  return JSON.stringify([productKey(product), color?.toLowerCase() || ''])
+}
+
+export function getCartProductQuantity(items, product) {
+  return items.reduce((total, item) => (
+    productKey(item.product) === productKey(product) ? total + item.quantity : total
+  ), 0)
+}
+
+export function resolveCartItems(items, resolveProduct) {
+  const lines = new Map()
+  const quantities = new Map()
+
+  for (const item of items) {
+    const product = resolveProduct(item.product)
+    if (!product) continue
+
+    const identity = productKey(product)
+    const total = quantities.get(identity) ?? 0
+    const quantity = getAllowedQuantity(product, total + item.quantity) - total
+    if (quantity <= 0) continue
+
+    const color = product.color_options?.find((option) => option.toLowerCase() === item.color?.toLowerCase()) ?? ''
+    const key = getCartItemKey({ product, color })
+    lines.set(key, { product, color, quantity: (lines.get(key)?.quantity ?? 0) + quantity })
+    quantities.set(identity, total + quantity)
+  }
+
+  return [...lines.values()]
+}
+
 export function getAllowedQuantity(product, quantity) {
   const requestedQuantity = Math.max(1, Math.floor(Number(quantity) || 1))
   const availableStock = Number(product.stock_qty)
@@ -14,7 +50,7 @@ function normalizeStoredItem(item) {
 
   if (quantity === 0) return null
 
-  return { product: item.product, quantity }
+  return { product: item.product, quantity, color: typeof item.color === 'string' ? item.color.trim() : '' }
 }
 
 export function loadCartItems(storage = globalThis.localStorage) {
