@@ -351,5 +351,15 @@
   .product-card--shop .product-card-meta { font-size: .625rem; }
   .product-card-gallery-link { padding: .25rem; }
   .product-card--shop .product-card-price { font-size: .9375rem; }
-  .product-card--shop .product-card-purchase-info { flex-direction: column; }
+  .product-card--shop .product-card-purchase-info {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .25rem;
+  }
+
+  .product-card--shop .product-stock-badge {
+    justify-self: end;
+    white-space: nowrap;
+  }
 }
