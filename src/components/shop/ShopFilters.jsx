@@ -14,7 +14,7 @@ function ShopFilters({
   return (
     <div className="shop-filters" aria-label="Product filters">
       <label className="shop-filter-control">
-        <span>Category</span>
+        <span className="sr-only">Category</span>
         <select
           value={selectedCategory}
           onChange={(event) => onCategoryChange(event.target.value)}
@@ -30,7 +30,7 @@ function ShopFilters({
 
       {subcategories.length > 0 && (
         <label className="shop-filter-control shop-subcategory-control">
-          <span>Subcategory</span>
+          <span className="sr-only">Subcategory</span>
           <select
             value={selectedSubcategory}
             onChange={(event) => onSubcategoryChange(event.target.value)}
@@ -44,7 +44,7 @@ function ShopFilters({
       )}
 
       <label className="shop-filter-control">
-        <span>Availability</span>
+        <span className="sr-only">Availability</span>
         <select
           value={availability}
           onChange={(event) => onAvailabilityChange(event.target.value)}

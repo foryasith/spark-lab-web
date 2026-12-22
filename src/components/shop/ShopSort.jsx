@@ -3,7 +3,7 @@ import './ShopSort.css'
 function ShopSort({ value, onChange }) {
   return (
     <label className="shop-sort">
-      <span>Sort by</span>
+      <span className="sr-only">Sort by</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="featured">Featured</option>
         <option value="price-low-high">Price: Low to High</option>
