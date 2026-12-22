@@ -7,9 +7,6 @@ function ShopFilters({
   subcategories,
   selectedSubcategory,
   onSubcategoryChange,
-  availability,
-  onAvailabilityChange,
-  children,
 }) {
   return (
     <div className="shop-filters" aria-label="Product filters">
@@ -43,19 +40,6 @@ function ShopFilters({
         </label>
       )}
 
-      <label className="shop-filter-control">
-        <span className="sr-only">Availability</span>
-        <select
-          value={availability}
-          onChange={(event) => onAvailabilityChange(event.target.value)}
-        >
-          <option value="all">All Products</option>
-          <option value="in-stock">In Stock</option>
-          <option value="out-of-stock">Out of Stock</option>
-        </select>
-      </label>
-
-      {children}
     </div>
   )
 }

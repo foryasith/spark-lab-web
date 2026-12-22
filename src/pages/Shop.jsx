@@ -5,7 +5,6 @@ import ProductGrid from '../components/product/ProductGrid'
 import ChristmasScene from '../components/seasonal/ChristmasScene'
 import ProductSearch from '../components/shop/ProductSearch'
 import ShopFilters from '../components/shop/ShopFilters'
-import ShopSort from '../components/shop/ShopSort'
 import { shopCategoryNames } from '../data/categories'
 import useCatalog from '../hooks/useCatalog'
 import useSeo from '../hooks/useSeo'
@@ -27,8 +26,6 @@ function Shop() {
   const { activeTheme } = useOutletContext()
   const { products, isLoading, error, warning, reload } = useCatalog()
   const [searchTerm, setSearchTerm] = useState('')
-  const [availability, setAvailability] = useState('all')
-  const [sortOption, setSortOption] = useState('featured')
   const sourcingDialog = useRef(null)
   const toolbar = useRef(null)
   const categoryOptions = useMemo(
@@ -53,10 +50,10 @@ function Shop() {
   const filteredProducts = filterProducts(
     searchedProducts,
     selectedCategory,
-    availability,
+    'all',
     selectedSubcategory,
   )
-  const displayedProducts = sortProducts(filteredProducts, sortOption)
+  const displayedProducts = sortProducts(filteredProducts, 'featured')
   const pageCount = Math.max(1, Math.ceil(displayedProducts.length / productsPerPage))
   const requestedPage = Number(searchParams.get('page'))
   const currentPage = Number.isSafeInteger(requestedPage)
@@ -65,7 +62,7 @@ function Shop() {
   const pageStart = (currentPage - 1) * productsPerPage
   const pageProducts = displayedProducts.slice(pageStart, pageStart + productsPerPage)
   const searchIsActive = searchTerm.trim().length > 0
-  const filtersAreActive = selectedCategory !== 'all' || availability !== 'all'
+  const filtersAreActive = selectedCategory !== 'all'
   const productCount = displayedProducts.length
   const productCountLabel = productCount === 1 ? 'product' : 'products'
 
@@ -143,7 +140,6 @@ function Shop() {
 
   const clearFilters = () => {
     handleCategoryChange('all')
-    setAvailability('all')
   }
 
   return (
@@ -172,7 +168,16 @@ function Shop() {
               value={searchTerm}
               onChange={changeSearch}
               onClear={() => changeSearch('')}
-            />
+            >
+              <ShopFilters
+                categories={categoryOptions}
+                selectedCategory={selectedCategory}
+                onCategoryChange={handleCategoryChange}
+                subcategories={subcategoryOptions}
+                selectedSubcategory={selectedSubcategory}
+                onSubcategoryChange={handleSubcategoryChange}
+              />
+            </ProductSearch>
 
             <p className="shop-result-count" aria-live="polite">
               <strong>{productCount}</strong>{' '}
@@ -186,24 +191,6 @@ function Shop() {
               </button>
             )}
 
-            <ShopFilters
-              categories={categoryOptions}
-              selectedCategory={selectedCategory}
-              onCategoryChange={handleCategoryChange}
-              subcategories={subcategoryOptions}
-              selectedSubcategory={selectedSubcategory}
-              onSubcategoryChange={handleSubcategoryChange}
-              availability={availability}
-              onAvailabilityChange={(value) => {
-                setAvailability(value)
-                updatePage(1, { replace: true })
-              }}
-            >
-              <ShopSort value={sortOption} onChange={(value) => {
-                setSortOption(value)
-                updatePage(1, { replace: true })
-              }} />
-            </ShopFilters>
           </div>
 
           <ProductGrid
@@ -217,7 +204,7 @@ function Shop() {
             }
             emptyMessage={
               filtersAreActive
-                ? 'Try adjusting your category or availability filters.'
+                ? 'Try adjusting your category or subcategory filters.'
                 : searchIsActive
                   ? 'Try another product name, category or keyword.'
                 : undefined

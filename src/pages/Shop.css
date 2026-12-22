@@ -21,7 +21,7 @@
   scroll-margin-top: 6rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
+  align-items: center;
   gap: var(--space-md);
   margin-bottom: var(--space-lg);
   padding: var(--space-lg);
@@ -33,11 +33,7 @@
 
 .shop-toolbar > :not(.christmas-scene) { z-index: 1; }
 
-.shop-toolbar > .shop-filters { grid-area: 2 / 1 / auto / -1; }
-
-.shop-toolbar > .shop-clear-filters { grid-area: 2 / 2; justify-self: end; }
-
-.shop-toolbar:has(> .shop-clear-filters) > .shop-filters { grid-column: 1; }
+.shop-toolbar:has(> .shop-clear-filters) { grid-template-columns: minmax(0, 1fr) auto auto; }
 
 .shop-toolbar:has(> .christmas-scene) { padding-block: max(var(--space-lg), 1.875rem); }
 
@@ -113,7 +109,7 @@
   .shop-toolbar .product-search-submit {
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: var(--radius-sm);
+    border-radius: 50%;
     background: var(--color-primary);
     color: var(--color-white);
   }
@@ -131,27 +127,15 @@
     background: var(--color-surface);
   }
 
-  .shop-toolbar::before {
-    grid-area: 2 / 1 / auto / -1;
-    align-self: stretch;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    pointer-events: none;
-    content: '';
-  }
-
-  .shop-toolbar > .shop-filters { padding: .75rem; }
-
   .shop-toolbar > .shop-clear-filters {
-    margin: 0 .75rem .75rem 0;
     border: 1px solid var(--color-border);
     background: var(--color-white);
   }
 }
 
-@media (max-width: 42rem) {
-  .shop-toolbar {
+@media (max-width: 52rem) {
+  .shop-toolbar,
+  .shop-toolbar:has(> .shop-clear-filters) {
     gap: var(--space-sm);
     grid-template-columns: minmax(0, 1fr) auto;
     padding: var(--space-md);
@@ -168,11 +152,9 @@
     min-height: auto;
   }
 
-  .shop-toolbar > .shop-clear-filters { align-self: center; }
-
-  .shop-toolbar > .shop-filters,
-  .shop-toolbar:has(> .shop-clear-filters) > .shop-filters {
-    grid-area: 3 / 1 / auto / -1;
+  .shop-toolbar > .shop-clear-filters {
+    grid-area: 2 / 2;
+    justify-self: end;
   }
 }
 .shop-sourcing-dialog {
