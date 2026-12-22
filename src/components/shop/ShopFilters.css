@@ -4,6 +4,8 @@
   align-items: center;
   min-width: 0;
   max-width: 56%;
+  border-radius: 0 999px 999px 0;
+  background: rgb(10 39 71 / 7%);
 }
 
 .shop-filter-control {
@@ -63,6 +65,7 @@
     max-width: none;
     width: 100%;
     border-top: 1px solid var(--color-border);
+    border-radius: 0 0 .625rem .625rem;
   }
 
   .shop-filters:has(.shop-subcategory-control) > .shop-filter-control:first-child { border-inline-start: 0; }
