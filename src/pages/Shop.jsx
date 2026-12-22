@@ -207,6 +207,7 @@ function Shop() {
           </div>
 
           <ProductGrid
+            shopLayout
             products={pageProducts}
             isLoading={isLoading}
             error={error}

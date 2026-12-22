@@ -12,6 +12,7 @@ function ProductGrid({
   emptyTitle = 'No products available yet.',
   emptyMessage = 'New components are being added to Spark Lab.',
   emptyAction,
+  shopLayout = false,
 }) {
   if (isLoading) {
     return <LoadingState variant="products" count={8} />
@@ -36,7 +37,7 @@ function ProductGrid({
         const identity = JSON.stringify([product.product_id, product.slug])
         const occurrence = seenProducts.get(identity) ?? 0
         seenProducts.set(identity, occurrence + 1)
-        return <ProductCard key={`${identity}:${occurrence}`} product={product} />
+        return <ProductCard key={`${identity}:${occurrence}`} product={product} shopLayout={shopLayout} />
       })}
     </div>
   )
