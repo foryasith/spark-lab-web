@@ -121,7 +121,7 @@ function Footer() {
 
         <div className="footer-bottom">
           <p>&copy; {currentYear} Spark Lab. All rights reserved.</p>
-          <p className="footer-developer-credit">
+          {/* <p className="footer-developer-credit">
             Built by{' '}
             <a
               href="https://github.com/Rashini0926"
@@ -130,7 +130,7 @@ function Footer() {
             >
               Rashini0926
             </a>
-          </p>
+          </p> */}
           <p>IoT | Robotics | Maker Solutions</p>
         </div>
       </div>
