@@ -168,16 +168,15 @@ function Shop() {
               value={searchTerm}
               onChange={changeSearch}
               onClear={() => changeSearch('')}
-            >
-              <ShopFilters
+            />
+            <ShopFilters
                 categories={categoryOptions}
                 selectedCategory={selectedCategory}
                 onCategoryChange={handleCategoryChange}
                 subcategories={subcategoryOptions}
                 selectedSubcategory={selectedSubcategory}
                 onSubcategoryChange={handleSubcategoryChange}
-              />
-            </ProductSearch>
+            />
 
             <p className="shop-result-count" aria-live="polite">
               <strong>{productCount}</strong>{' '}
