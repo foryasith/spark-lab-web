@@ -32,7 +32,14 @@
 
 .shop-toolbar > .product-search {
   grid-column: 1 / -1;
-  min-height: 3.25rem;
+  justify-self: start;
+  width: min(100%, 32rem);
+  min-height: 3rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.shop-toolbar > .product-search:focus-within {
+  box-shadow: 0 0 0 3px rgb(18 58 99 / 10%);
 }
 
 .shop-toolbar:has(> .christmas-scene) { padding-block: max(var(--space-lg), 1.875rem); }
@@ -108,6 +115,8 @@
 }
 
 @media (max-width: 52rem) {
+  .shop-toolbar > .product-search { width: 100%; }
+
   .shop-toolbar,
   .shop-toolbar:has(> .shop-clear-filters) {
     gap: var(--space-sm);
